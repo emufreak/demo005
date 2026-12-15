@@ -78,8 +78,8 @@ void TakeSystem() {
 	WaitTOF();
 	WaitTOF();
 
-	WaitVbl();
-	WaitVbl();
+	sup_waitVBL();
+	sup_waitVBL();
 
 	OwnBlitter();
 	WaitBlit();
@@ -94,15 +94,15 @@ void TakeSystem() {
 	for(int a=0;a<32;a++)
 		custom->color[a]=0;
 
-	WaitVbl();
-	WaitVbl();
+	sup_waitVBL();
+	sup_waitVBL();
 
 	VBR=GetVBR();
 	SystemIrq=GetInterruptHandler(); //store interrupt register
 }
 
 void FreeSystem() {
-	WaitVbl();
+	sup_waitVBL();
 	WaitBlit();
 	custom->intena=0x7fff;//disable all interrupts
 	custom->intreq=0x7fff;//Clear any interrupts that were pending
@@ -178,8 +178,10 @@ int main() {
     warpmode(0);
 
 	TakeSystem();
-	WaitVbl();
+	sup_waitVBL();
 	// DEMO
+    custom->dmacon = 0x83ff;
+	custom->intena=0xc020;//Enable vblank
 	SetInterruptHandler((APTR)interruptHandler);
 	custom->intena = INTF_SETCLR | INTF_INTEN | INTF_VERTB;
 
