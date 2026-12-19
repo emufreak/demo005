@@ -17,8 +17,8 @@ __attribute__((used)) __attribute__((section(".text.unlikely"))) void _start() {
 	unsigned long i;
 
 	count = __preinit_array_end - __preinit_array_start;
-       2:	       move.l #13472,d0
-       8:	       subi.l #13472,d0
+       2:	       move.l #13303,d0
+       8:	       subi.l #13303,d0
        e:	       asr.l #2,d0
       10:	       move.l d0,(sp)
 	for (i = 0; i < count; i++)
@@ -29,7 +29,7 @@ __attribute__((used)) __attribute__((section(".text.unlikely"))) void _start() {
       1c:	|  |   add.l d0,d0
       1e:	|  |   movea.l d0,a1
       20:	|  |   adda.l d0,a1
-      22:	|  |   lea 34a0 <eff1_data>,a0
+      22:	|  |   lea 33f7 <__fini_array_end>,a0
       28:	|  |   movea.l (0,a1,a0.l),a0
       2c:	|  |   jsr (a0)
 	for (i = 0; i < count; i++)
@@ -39,8 +39,8 @@ __attribute__((used)) __attribute__((section(".text.unlikely"))) void _start() {
       38:	'----- bcs.s 18 <_start+0x18>
 
 	count = __init_array_end - __init_array_start;
-      3a:	       move.l #13472,d0
-      40:	       subi.l #13472,d0
+      3a:	       move.l #13303,d0
+      40:	       subi.l #13303,d0
       46:	       asr.l #2,d0
       48:	       move.l d0,(sp)
 	for (i = 0; i < count; i++)
@@ -51,7 +51,7 @@ __attribute__((used)) __attribute__((section(".text.unlikely"))) void _start() {
       54:	|  |   add.l d0,d0
       56:	|  |   movea.l d0,a1
       58:	|  |   adda.l d0,a1
-      5a:	|  |   lea 34a0 <eff1_data>,a0
+      5a:	|  |   lea 33f7 <__fini_array_end>,a0
       60:	|  |   movea.l (0,a1,a0.l),a0
       64:	|  |   jsr (a0)
 	for (i = 0; i < count; i++)
@@ -61,12 +61,12 @@ __attribute__((used)) __attribute__((section(".text.unlikely"))) void _start() {
       70:	'----- bcs.s 50 <_start+0x50>
 
 	main();
-      72:	       jsr b8 <main>
+      72:	       jsr aa2 <main>
 
 	// call dtors
 	count = __fini_array_end - __fini_array_start;
-      78:	       move.l #13472,d0
-      7e:	       subi.l #13472,d0
+      78:	       move.l #13303,d0
+      7e:	       subi.l #13303,d0
       84:	       asr.l #2,d0
       86:	       move.l d0,(sp)
 	for (i = count; i > 0; i--)
@@ -78,7 +78,7 @@ __attribute__((used)) __attribute__((section(".text.unlikely"))) void _start() {
       94:	|  |   add.l d0,d0
       96:	|  |   movea.l d0,a1
       98:	|  |   adda.l d0,a1
-      9a:	|  |   lea 34a0 <eff1_data>,a0
+      9a:	|  |   lea 33f7 <__fini_array_end>,a0
       a0:	|  |   movea.l (0,a1,a0.l),a0
       a4:	|  |   jsr (a0)
 	for (i = count; i > 0; i--)
@@ -91,1888 +91,1855 @@ __attribute__((used)) __attribute__((section(".text.unlikely"))) void _start() {
       b4:	       addq.l #8,sp
       b6:	       rts
 
-000000b8 <main>:
-static void Wait10() { WaitLine(0x10); }
-static void Wait11() { WaitLine(0x11); }
-static void Wait12() { WaitLine(0x12); }
-static void Wait13() { WaitLine(0x13); }
-
-int main() {
-      b8:	                movem.l d2-d3/d7/a2/a6,-(sp)
-	SysBase = *((struct ExecBase**)4UL);
-      bc:	                movea.l 4 <_start+0x4>,a6
-      c0:	                move.l a6,3536 <SysBase>
-	custom = (struct Custom*)0xdff000;
-      c6:	                move.l #14675968,353c <custom>
-
-	// We will use the graphics library only to locate and restore the system copper list once we are through.
-	GfxBase = (struct GfxBase *)OpenLibrary((CONST_STRPTR)"graphics.library",0);
-      d0:	                lea 1457 <PutChar+0x23d>,a1
-      d6:	                moveq #0,d0
-      d8:	                jsr -552(a6)
-      dc:	                move.l d0,3532 <GfxBase>
-	if (!GfxBase)
-      e2:	      ,-------- beq.w 438 <main+0x380>
-		Exit(0);
-
-	// used for printing
-	DOSBase = (struct DosLibrary*)OpenLibrary((CONST_STRPTR)"dos.library", 0);
-      e6:	      |         movea.l 3536 <SysBase>,a6
-      ec:	      |         lea 1468 <PutChar+0x24e>,a1
-      f2:	      |         moveq #0,d0
-      f4:	      |         jsr -552(a6)
-      f8:	      |         move.l d0,352e <DOSBase>
-	if (!DOSBase)
-      fe:	,-----|-------- beq.w 34a <main+0x292>
-		Exit(0);
-
-	KPrintF("Hello debugger from Amiga!\n");
-     102:	|  ,--|-------> pea 1474 <PutChar+0x25a>
-     108:	|  |  |         jsr ce4 <KPrintF>
-
-	Write(Output(), (APTR)"Hello console!\n", 15);
-     10e:	|  |  |         movea.l 352e <DOSBase>,a6
-     114:	|  |  |         jsr -60(a6)
-     118:	|  |  |         movea.l 352e <DOSBase>,a6
-     11e:	|  |  |         move.l d0,d1
-     120:	|  |  |         move.l #5264,d2
-     126:	|  |  |         moveq #15,d3
-     128:	|  |  |         jsr -48(a6)
-	Delay(50);
-     12c:	|  |  |         movea.l 352e <DOSBase>,a6
-     132:	|  |  |         moveq #50,d1
-     134:	|  |  |         jsr -198(a6)
-
-	warpmode(1);
-     138:	|  |  |         pea 1 <_start+0x1>
-     13c:	|  |  |         lea d4e <warpmode>,a2
-     142:	|  |  |         jsr (a2)
-	// TODO: precalc stuff here
-
-    warpmode(0);
-     144:	|  |  |         clr.l -(sp)
-     146:	|  |  |         jsr (a2)
-	Forbid();
-     148:	|  |  |         movea.l 3536 <SysBase>,a6
-     14e:	|  |  |         jsr -132(a6)
-	SystemADKCON=custom->adkconr;
-     152:	|  |  |         movea.l 353c <custom>,a0
-     158:	|  |  |         move.w 16(a0),d0
-     15c:	|  |  |         move.w d0,3520 <SystemADKCON>
-	SystemInts=custom->intenar;
-     162:	|  |  |         move.w 28(a0),d0
-     166:	|  |  |         move.w d0,3524 <SystemInts>
-	SystemDMA=custom->dmaconr;
-     16c:	|  |  |         move.w 2(a0),d0
-     170:	|  |  |         move.w d0,3522 <SystemDMA>
-	ActiView=GfxBase->ActiView; //store current view
-     176:	|  |  |         movea.l 3532 <GfxBase>,a6
-     17c:	|  |  |         move.l 34(a6),351c <ActiView>
-	LoadView(0);
-     184:	|  |  |         suba.l a1,a1
-     186:	|  |  |         jsr -222(a6)
-	WaitTOF();
-     18a:	|  |  |         movea.l 3532 <GfxBase>,a6
-     190:	|  |  |         jsr -270(a6)
-	WaitTOF();
-     194:	|  |  |         movea.l 3532 <GfxBase>,a6
-     19a:	|  |  |         jsr -270(a6)
-	sup_waitVBL();
-     19e:	|  |  |         lea 1114 <sup_waitVBL>,a2
-     1a4:	|  |  |         jsr (a2)
-	sup_waitVBL();
-     1a6:	|  |  |         jsr (a2)
-	OwnBlitter();
-     1a8:	|  |  |         movea.l 3532 <GfxBase>,a6
-     1ae:	|  |  |         jsr -456(a6)
-	WaitBlit();
-     1b2:	|  |  |         movea.l 3532 <GfxBase>,a6
-     1b8:	|  |  |         jsr -228(a6)
-	Disable();
-     1bc:	|  |  |         movea.l 3536 <SysBase>,a6
-     1c2:	|  |  |         jsr -120(a6)
-	custom->intena=0x7fff;//disable all interrupts
-     1c6:	|  |  |         movea.l 353c <custom>,a0
-     1cc:	|  |  |         move.w #32767,154(a0)
-	custom->intreq=0x7fff;//Clear any interrupts that were pending
-     1d2:	|  |  |         move.w #32767,156(a0)
-	custom->dmacon=0x7fff;//Clear all DMA channels
-     1d8:	|  |  |         move.w #32767,150(a0)
-     1de:	|  |  |         lea 12(sp),sp
-	for(int a=0;a<32;a++)
-     1e2:	|  |  |         moveq #0,d1
-		custom->color[a]=0;
-     1e4:	|  |  |     ,-> move.l d1,d0
-     1e6:	|  |  |     |   addi.l #192,d0
-     1ec:	|  |  |     |   add.l d0,d0
-     1ee:	|  |  |     |   move.w #0,(0,a0,d0.l)
-	for(int a=0;a<32;a++)
-     1f4:	|  |  |     |   addq.l #1,d1
-     1f6:	|  |  |     |   moveq #32,d0
-     1f8:	|  |  |     |   cmp.l d1,d0
-     1fa:	|  |  |     +-- bne.s 1e4 <main+0x12c>
-	sup_waitVBL();
-     1fc:	|  |  |     |   jsr (a2)
-	sup_waitVBL();
-     1fe:	|  |  |     |   jsr (a2)
-	if (SysBase->AttnFlags & AFF_68010)
-     200:	|  |  |     |   movea.l 3536 <SysBase>,a6
-     206:	|  |  |     |   btst #0,297(a6)
-     20c:	|  |  |  ,--|-- beq.w 464 <main+0x3ac>
-		vbr = (APTR)Supervisor((ULONG (*)())SupervisorGetVBR);
-     210:	|  |  |  |  |   move.l #4538,d7
-     216:	|  |  |  |  |   exg d7,a5
-     218:	|  |  |  |  |   jsr -30(a6)
-     21c:	|  |  |  |  |   exg d7,a5
-	VBR=GetVBR();
-     21e:	|  |  |  |  |   move.l d0,352a <VBR>
-	return *(volatile APTR*)(((UBYTE*)VBR)+0x6c);
-     224:	|  |  |  |  |   movea.l 352a <VBR>,a0
-     22a:	|  |  |  |  |   move.l 108(a0),d0
-	SystemIrq=GetInterruptHandler(); //store interrupt register
-     22e:	|  |  |  |  |   move.l d0,3526 <SystemIrq>
-
-	TakeSystem();
-	sup_waitVBL();
-     234:	|  |  |  |  |   jsr (a2)
-	// DEMO
-    custom->dmacon = 0x83ff;
-     236:	|  |  |  |  |   movea.l 353c <custom>,a0
-     23c:	|  |  |  |  |   move.w #-31745,150(a0)
-	custom->intena=0xc020;//Enable vblank
-     242:	|  |  |  |  |   move.w #-16352,154(a0)
-	*(volatile APTR*)(((UBYTE*)VBR)+0x6c) = interrupt;
-     248:	|  |  |  |  |   movea.l 352a <VBR>,a1
-     24e:	|  |  |  |  |   move.l #4544,108(a1)
-	SetInterruptHandler((APTR)interruptHandler);
-	custom->intena = INTF_SETCLR | INTF_INTEN | INTF_VERTB;
-     256:	|  |  |  |  |   move.w #-16352,154(a0)
-
-	custom->intreq=(1<<INTB_VERTB);//reset vbl req
-     25c:	|  |  |  |  |   move.w #32,156(a0)
-
-    controlDemo();
-     262:	|  |  |  |  |   jsr ccc <controlDemo>
-	sup_waitVBL();
-     268:	|  |  |  |  |   jsr (a2)
-	WaitBlit();
-     26a:	|  |  |  |  |   movea.l 3532 <GfxBase>,a6
-     270:	|  |  |  |  |   jsr -228(a6)
-	custom->intena=0x7fff;//disable all interrupts
-     274:	|  |  |  |  |   movea.l 353c <custom>,a0
-     27a:	|  |  |  |  |   move.w #32767,154(a0)
-	custom->intreq=0x7fff;//Clear any interrupts that were pending
-     280:	|  |  |  |  |   move.w #32767,156(a0)
-	custom->dmacon=0x7fff;//Clear all DMA channels
-     286:	|  |  |  |  |   move.w #32767,150(a0)
-	*(volatile APTR*)(((UBYTE*)VBR)+0x6c) = interrupt;
-     28c:	|  |  |  |  |   movea.l 352a <VBR>,a1
-     292:	|  |  |  |  |   move.l 3526 <SystemIrq>,108(a1)
-	custom->cop1lc=(ULONG)GfxBase->copinit;
-     29a:	|  |  |  |  |   movea.l 3532 <GfxBase>,a6
-     2a0:	|  |  |  |  |   move.l 38(a6),128(a0)
-	custom->cop2lc=(ULONG)GfxBase->LOFlist;
-     2a6:	|  |  |  |  |   move.l 50(a6),132(a0)
-	custom->copjmp1=0x7fff; //start coppper
-     2ac:	|  |  |  |  |   move.w #32767,136(a0)
-	custom->intena=SystemInts|0x8000;
-     2b2:	|  |  |  |  |   move.w 3524 <SystemInts>,d0
-     2b8:	|  |  |  |  |   ori.w #-32768,d0
-     2bc:	|  |  |  |  |   move.w d0,154(a0)
-	custom->dmacon=SystemDMA|0x8000;
-     2c0:	|  |  |  |  |   move.w 3522 <SystemDMA>,d0
-     2c6:	|  |  |  |  |   ori.w #-32768,d0
-     2ca:	|  |  |  |  |   move.w d0,150(a0)
-	custom->adkcon=SystemADKCON|0x8000;
-     2ce:	|  |  |  |  |   move.w 3520 <SystemADKCON>,d0
-     2d4:	|  |  |  |  |   ori.w #-32768,d0
-     2d8:	|  |  |  |  |   move.w d0,158(a0)
-	WaitBlit();
-     2dc:	|  |  |  |  |   jsr -228(a6)
-	DisownBlitter();
-     2e0:	|  |  |  |  |   movea.l 3532 <GfxBase>,a6
-     2e6:	|  |  |  |  |   jsr -462(a6)
-	Enable();
-     2ea:	|  |  |  |  |   movea.l 3536 <SysBase>,a6
-     2f0:	|  |  |  |  |   jsr -126(a6)
-	LoadView(ActiView);
-     2f4:	|  |  |  |  |   movea.l 3532 <GfxBase>,a6
-     2fa:	|  |  |  |  |   movea.l 351c <ActiView>,a1
-     300:	|  |  |  |  |   jsr -222(a6)
-	WaitTOF();
-     304:	|  |  |  |  |   movea.l 3532 <GfxBase>,a6
-     30a:	|  |  |  |  |   jsr -270(a6)
-	WaitTOF();
-     30e:	|  |  |  |  |   movea.l 3532 <GfxBase>,a6
-     314:	|  |  |  |  |   jsr -270(a6)
-	Permit();
-     318:	|  |  |  |  |   movea.l 3536 <SysBase>,a6
-     31e:	|  |  |  |  |   jsr -138(a6)
-
-	// END
-	FreeSystem();
-
-	CloseLibrary((struct Library*)DOSBase);
-     322:	|  |  |  |  |   movea.l 3536 <SysBase>,a6
-     328:	|  |  |  |  |   movea.l 352e <DOSBase>,a1
-     32e:	|  |  |  |  |   jsr -414(a6)
-	CloseLibrary((struct Library*)GfxBase);
-     332:	|  |  |  |  |   movea.l 3536 <SysBase>,a6
-     338:	|  |  |  |  |   movea.l 3532 <GfxBase>,a1
-     33e:	|  |  |  |  |   jsr -414(a6)
-}
-     342:	|  |  |  |  |   moveq #0,d0
-     344:	|  |  |  |  |   movem.l (sp)+,d2-d3/d7/a2/a6
-     348:	|  |  |  |  |   rts
-		Exit(0);
-     34a:	>--|--|--|--|-> suba.l a6,a6
-     34c:	|  |  |  |  |   moveq #0,d1
-     34e:	|  |  |  |  |   jsr -144(a6)
-	KPrintF("Hello debugger from Amiga!\n");
-     352:	|  |  |  |  |   pea 1474 <PutChar+0x25a>
-     358:	|  |  |  |  |   jsr ce4 <KPrintF>
-	Write(Output(), (APTR)"Hello console!\n", 15);
-     35e:	|  |  |  |  |   movea.l 352e <DOSBase>,a6
-     364:	|  |  |  |  |   jsr -60(a6)
-     368:	|  |  |  |  |   movea.l 352e <DOSBase>,a6
-     36e:	|  |  |  |  |   move.l d0,d1
-     370:	|  |  |  |  |   move.l #5264,d2
-     376:	|  |  |  |  |   moveq #15,d3
-     378:	|  |  |  |  |   jsr -48(a6)
-	Delay(50);
-     37c:	|  |  |  |  |   movea.l 352e <DOSBase>,a6
-     382:	|  |  |  |  |   moveq #50,d1
-     384:	|  |  |  |  |   jsr -198(a6)
-	warpmode(1);
-     388:	|  |  |  |  |   pea 1 <_start+0x1>
-     38c:	|  |  |  |  |   lea d4e <warpmode>,a2
-     392:	|  |  |  |  |   jsr (a2)
-    warpmode(0);
-     394:	|  |  |  |  |   clr.l -(sp)
-     396:	|  |  |  |  |   jsr (a2)
-	Forbid();
-     398:	|  |  |  |  |   movea.l 3536 <SysBase>,a6
-     39e:	|  |  |  |  |   jsr -132(a6)
-	SystemADKCON=custom->adkconr;
-     3a2:	|  |  |  |  |   movea.l 353c <custom>,a0
-     3a8:	|  |  |  |  |   move.w 16(a0),d0
-     3ac:	|  |  |  |  |   move.w d0,3520 <SystemADKCON>
-	SystemInts=custom->intenar;
-     3b2:	|  |  |  |  |   move.w 28(a0),d0
-     3b6:	|  |  |  |  |   move.w d0,3524 <SystemInts>
-	SystemDMA=custom->dmaconr;
-     3bc:	|  |  |  |  |   move.w 2(a0),d0
-     3c0:	|  |  |  |  |   move.w d0,3522 <SystemDMA>
-	ActiView=GfxBase->ActiView; //store current view
-     3c6:	|  |  |  |  |   movea.l 3532 <GfxBase>,a6
-     3cc:	|  |  |  |  |   move.l 34(a6),351c <ActiView>
-	LoadView(0);
-     3d4:	|  |  |  |  |   suba.l a1,a1
-     3d6:	|  |  |  |  |   jsr -222(a6)
-	WaitTOF();
-     3da:	|  |  |  |  |   movea.l 3532 <GfxBase>,a6
-     3e0:	|  |  |  |  |   jsr -270(a6)
-	WaitTOF();
-     3e4:	|  |  |  |  |   movea.l 3532 <GfxBase>,a6
-     3ea:	|  |  |  |  |   jsr -270(a6)
-	sup_waitVBL();
-     3ee:	|  |  |  |  |   lea 1114 <sup_waitVBL>,a2
-     3f4:	|  |  |  |  |   jsr (a2)
-	sup_waitVBL();
-     3f6:	|  |  |  |  |   jsr (a2)
-	OwnBlitter();
-     3f8:	|  |  |  |  |   movea.l 3532 <GfxBase>,a6
-     3fe:	|  |  |  |  |   jsr -456(a6)
-	WaitBlit();
-     402:	|  |  |  |  |   movea.l 3532 <GfxBase>,a6
-     408:	|  |  |  |  |   jsr -228(a6)
-	Disable();
-     40c:	|  |  |  |  |   movea.l 3536 <SysBase>,a6
-     412:	|  |  |  |  |   jsr -120(a6)
-	custom->intena=0x7fff;//disable all interrupts
-     416:	|  |  |  |  |   movea.l 353c <custom>,a0
-     41c:	|  |  |  |  |   move.w #32767,154(a0)
-	custom->intreq=0x7fff;//Clear any interrupts that were pending
-     422:	|  |  |  |  |   move.w #32767,156(a0)
-	custom->dmacon=0x7fff;//Clear all DMA channels
-     428:	|  |  |  |  |   move.w #32767,150(a0)
-     42e:	|  |  |  |  |   lea 12(sp),sp
-	for(int a=0;a<32;a++)
-     432:	|  |  |  |  |   moveq #0,d1
-     434:	|  |  |  |  '-- bra.w 1e4 <main+0x12c>
-		Exit(0);
-     438:	|  |  '--|----> movea.l 352e <DOSBase>,a6
-     43e:	|  |     |      moveq #0,d1
-     440:	|  |     |      jsr -144(a6)
-	DOSBase = (struct DosLibrary*)OpenLibrary((CONST_STRPTR)"dos.library", 0);
-     444:	|  |     |      movea.l 3536 <SysBase>,a6
-     44a:	|  |     |      lea 1468 <PutChar+0x24e>,a1
-     450:	|  |     |      moveq #0,d0
-     452:	|  |     |      jsr -552(a6)
-     456:	|  |     |      move.l d0,352e <DOSBase>
-	if (!DOSBase)
-     45c:	|  '-----|----- bne.w 102 <main+0x4a>
-     460:	'--------|----- bra.w 34a <main+0x292>
-	APTR vbr = 0;
-     464:	         '----> moveq #0,d0
-	VBR=GetVBR();
-     466:	                move.l d0,352a <VBR>
-	return *(volatile APTR*)(((UBYTE*)VBR)+0x6c);
-     46c:	                movea.l 352a <VBR>,a0
-     472:	                move.l 108(a0),d0
-	SystemIrq=GetInterruptHandler(); //store interrupt register
-     476:	                move.l d0,3526 <SystemIrq>
-	sup_waitVBL();
-     47c:	                jsr (a2)
-    custom->dmacon = 0x83ff;
-     47e:	                movea.l 353c <custom>,a0
-     484:	                move.w #-31745,150(a0)
-	custom->intena=0xc020;//Enable vblank
-     48a:	                move.w #-16352,154(a0)
-	*(volatile APTR*)(((UBYTE*)VBR)+0x6c) = interrupt;
-     490:	                movea.l 352a <VBR>,a1
-     496:	                move.l #4544,108(a1)
-	custom->intena = INTF_SETCLR | INTF_INTEN | INTF_VERTB;
-     49e:	                move.w #-16352,154(a0)
-	custom->intreq=(1<<INTB_VERTB);//reset vbl req
-     4a4:	                move.w #32,156(a0)
-    controlDemo();
-     4aa:	                jsr ccc <controlDemo>
-	sup_waitVBL();
-     4b0:	                jsr (a2)
-	WaitBlit();
-     4b2:	                movea.l 3532 <GfxBase>,a6
-     4b8:	                jsr -228(a6)
-	custom->intena=0x7fff;//disable all interrupts
-     4bc:	                movea.l 353c <custom>,a0
-     4c2:	                move.w #32767,154(a0)
-	custom->intreq=0x7fff;//Clear any interrupts that were pending
-     4c8:	                move.w #32767,156(a0)
-	custom->dmacon=0x7fff;//Clear all DMA channels
-     4ce:	                move.w #32767,150(a0)
-	*(volatile APTR*)(((UBYTE*)VBR)+0x6c) = interrupt;
-     4d4:	                movea.l 352a <VBR>,a1
-     4da:	                move.l 3526 <SystemIrq>,108(a1)
-	custom->cop1lc=(ULONG)GfxBase->copinit;
-     4e2:	                movea.l 3532 <GfxBase>,a6
-     4e8:	                move.l 38(a6),128(a0)
-	custom->cop2lc=(ULONG)GfxBase->LOFlist;
-     4ee:	                move.l 50(a6),132(a0)
-	custom->copjmp1=0x7fff; //start coppper
-     4f4:	                move.w #32767,136(a0)
-	custom->intena=SystemInts|0x8000;
-     4fa:	                move.w 3524 <SystemInts>,d0
-     500:	                ori.w #-32768,d0
-     504:	                move.w d0,154(a0)
-	custom->dmacon=SystemDMA|0x8000;
-     508:	                move.w 3522 <SystemDMA>,d0
-     50e:	                ori.w #-32768,d0
-     512:	                move.w d0,150(a0)
-	custom->adkcon=SystemADKCON|0x8000;
-     516:	                move.w 3520 <SystemADKCON>,d0
-     51c:	                ori.w #-32768,d0
-     520:	                move.w d0,158(a0)
-	WaitBlit();
-     524:	                jsr -228(a6)
-	DisownBlitter();
-     528:	                movea.l 3532 <GfxBase>,a6
-     52e:	                jsr -462(a6)
-	Enable();
-     532:	                movea.l 3536 <SysBase>,a6
-     538:	                jsr -126(a6)
-	LoadView(ActiView);
-     53c:	                movea.l 3532 <GfxBase>,a6
-     542:	                movea.l 351c <ActiView>,a1
-     548:	                jsr -222(a6)
-	WaitTOF();
-     54c:	                movea.l 3532 <GfxBase>,a6
-     552:	                jsr -270(a6)
-	WaitTOF();
-     556:	                movea.l 3532 <GfxBase>,a6
-     55c:	                jsr -270(a6)
-	Permit();
-     560:	                movea.l 3536 <SysBase>,a6
-     566:	                jsr -138(a6)
-	CloseLibrary((struct Library*)DOSBase);
-     56a:	                movea.l 3536 <SysBase>,a6
-     570:	                movea.l 352e <DOSBase>,a1
-     576:	                jsr -414(a6)
-	CloseLibrary((struct Library*)GfxBase);
-     57a:	                movea.l 3536 <SysBase>,a6
-     580:	                movea.l 3532 <GfxBase>,a1
-     586:	                jsr -414(a6)
-}
-     58a:	                moveq #0,d0
-     58c:	                movem.l (sp)+,d2-d3/d7/a2/a6
-     590:	                rts
-
-00000592 <rorw>:
+000000b8 <rorw>:
 __attribute__((always_inline)) inline short MouseRight() { return !((*(volatile UWORD *)0xdff016) & (1 << 10)); }
 
 #define eff1_swapr(a, b) \
   asm ("exg %0,%1" : "+r" (a), "+r" (b))
 
 static inline short rorw(short val, short count) {
-     592:	subq.l #4,sp
-     594:	move.l 8(sp),d1
-     598:	move.l 12(sp),d0
-     59c:	move.w d1,d1
-     59e:	move.w d1,2(sp)
-     5a2:	move.w d0,d0
-     5a4:	move.w d0,(sp)
+      b8:	subq.l #4,sp
+      ba:	move.l 8(sp),d1
+      be:	move.l 12(sp),d0
+      c2:	move.w d1,d1
+      c4:	move.w d1,2(sp)
+      c8:	move.w d0,d0
+      ca:	move.w d0,(sp)
   asm("ror.w %[count],%[val]"
-     5a6:	move.w (sp),d1
-     5a8:	move.w 2(sp),d0
-     5ac:	ror.w d1,d0
-     5ae:	move.w d0,2(sp)
+      cc:	move.w (sp),d1
+      ce:	move.w 2(sp),d0
+      d2:	ror.w d1,d0
+      d4:	move.w d0,2(sp)
       : [val] "+d" (val)
       : [count] "dI" (count));
   return val;
-     5b2:	move.w 2(sp),d0
+      d8:	move.w 2(sp),d0
 }
-     5b6:	addq.l #4,sp
-     5b8:	rts
+      dc:	addq.l #4,sp
+      de:	rts
 
-000005ba <eff1_run>:
-    0xffff, 0xfffe};
+000000e0 <eff1_run>:
+UWORD eff1_lineCount;
 
 void eff1_run()
 {
 
     KPrintF("Effect001 started!\n");
-     5ba:	    pea 121e <PutChar+0x4>
-     5c0:	    jsr ce4 <KPrintF>
-     5c6:	    addq.l #4,sp
-
+      e0:	    pea 1184 <PutChar+0x4>
+      e6:	    jsr c7a <KPrintF>
+      ec:	    addq.l #4,sp
     eff1_initDisplay();
-     5c8:	    jsr 5d6 <eff1_initDisplay>
+      ee:	    jsr fc <eff1_initDisplay>
 
     while (1)
     {
         eff1_loop();
-     5ce:	,-> jsr 6fa <eff1_loop>
-     5d4:	'-- bra.s 5ce <eff1_run+0x14>
+      f4:	,-> jsr 20a <eff1_loop>
+      fa:	'-- bra.s f4 <eff1_run+0x14>
 
-000005d6 <eff1_initDisplay>:
+000000fc <eff1_initDisplay>:
     eff1_cleanUp();
 }
 
 void eff1_initDisplay()
 {
     eff1_screenBuffer[0] = eff1_initScreenBuffer(0x0);
-     5d6:	clr.l -(sp)
-     5d8:	jsr 682 <eff1_initScreenBuffer>
-     5de:	addq.l #4,sp
-     5e0:	move.l d0,3510 <eff1_screenBuffer>
+      fc:	clr.l -(sp)
+      fe:	jsr 192 <eff1_initScreenBuffer>
+     104:	addq.l #4,sp
+     106:	move.l d0,3462 <eff1_screenBuffer>
     eff1_screenBuffer[1] = eff1_initScreenBuffer(0x0);
-     5e6:	clr.l -(sp)
-     5e8:	jsr 682 <eff1_initScreenBuffer>
-     5ee:	addq.l #4,sp
-     5f0:	move.l d0,3514 <eff1_screenBuffer+0x4>
-    eff1_scratchPad = eff1_initScreenBuffer(0x0);
-     5f6:	clr.l -(sp)
-     5f8:	jsr 682 <eff1_initScreenBuffer>
-     5fe:	addq.l #4,sp
-     600:	move.l d0,3518 <eff1_scratchPad>
+     10c:	clr.l -(sp)
+     10e:	jsr 192 <eff1_initScreenBuffer>
+     114:	addq.l #4,sp
+     116:	move.l d0,3466 <eff1_screenBuffer+0x4>
+    eff1_dumpyard = eff1_initScreenBuffer(0x0);
+     11c:	clr.l -(sp)
+     11e:	jsr 192 <eff1_initScreenBuffer>
+     124:	addq.l #4,sp
+     126:	move.l d0,346a <eff1_dumpyard>
+    eff1_linedrawbuffer = eff1_initScreenBuffer(0x0);
+     12c:	clr.l -(sp)
+     12e:	jsr 192 <eff1_initScreenBuffer>
+     134:	addq.l #4,sp
+     136:	move.l d0,346e <eff1_linedrawbuffer>
+
 
     debug_register_bitmap(eff1_screenBuffer[0], "screenbuffer1.bpl", EFF1_BPLWIDTH * 8, EFF1_BPLHEIGHT, 1, 0);
-     606:	move.l 3510 <eff1_screenBuffer>,d0
-     60c:	clr.l -(sp)
-     60e:	pea 1 <_start+0x1>
-     612:	pea 100 <main+0x48>
-     616:	pea 140 <main+0x88>
-     61a:	pea 1232 <PutChar+0x18>
-     620:	move.l d0,-(sp)
-     622:	jsr f2c <debug_register_bitmap>
-     628:	lea 24(sp),sp
+     13c:	move.l 3462 <eff1_screenBuffer>,d0
+     142:	clr.l -(sp)
+     144:	pea 1 <_start+0x1>
+     148:	pea 100 <eff1_initDisplay+0x4>
+     14c:	pea 140 <eff1_initDisplay+0x44>
+     150:	pea 1198 <PutChar+0x18>
+     156:	move.l d0,-(sp)
+     158:	jsr ec2 <debug_register_bitmap>
+     15e:	lea 24(sp),sp
     debug_register_bitmap(eff1_screenBuffer[1], "screenbuffer2.bpl", EFF1_BPLWIDTH * 8, EFF1_BPLHEIGHT, 1, 0);
-     62c:	move.l 3514 <eff1_screenBuffer+0x4>,d0
-     632:	clr.l -(sp)
-     634:	pea 1 <_start+0x1>
-     638:	pea 100 <main+0x48>
-     63c:	pea 140 <main+0x88>
-     640:	pea 1244 <PutChar+0x2a>
-     646:	move.l d0,-(sp)
-     648:	jsr f2c <debug_register_bitmap>
-     64e:	lea 24(sp),sp
-    debug_register_bitmap(eff1_scratchPad, "scratchpad.bpl", EFF1_BPLWIDTH * 8, EFF1_BPLHEIGHT, 1, 0);
-     652:	move.l 3518 <eff1_scratchPad>,d0
-     658:	clr.l -(sp)
-     65a:	pea 1 <_start+0x1>
-     65e:	pea 100 <main+0x48>
-     662:	pea 140 <main+0x88>
-     666:	pea 1256 <PutChar+0x3c>
-     66c:	move.l d0,-(sp)
-     66e:	jsr f2c <debug_register_bitmap>
-     674:	lea 24(sp),sp
+     162:	move.l 3466 <eff1_screenBuffer+0x4>,d0
+     168:	clr.l -(sp)
+     16a:	pea 1 <_start+0x1>
+     16e:	pea 100 <eff1_initDisplay+0x4>
+     172:	pea 140 <eff1_initDisplay+0x44>
+     176:	pea 11aa <PutChar+0x2a>
+     17c:	move.l d0,-(sp)
+     17e:	jsr ec2 <debug_register_bitmap>
+     184:	lea 24(sp),sp
 
     eff1_setCopper();
-     678:	jsr 6b8 <eff1_setCopper>
+     188:	jsr 1c8 <eff1_setCopper>
 }
-     67e:	nop
-     680:	rts
+     18e:	nop
+     190:	rts
 
-00000682 <eff1_initScreenBuffer>:
+00000192 <eff1_initScreenBuffer>:
 
 ULONG *eff1_initScreenBuffer(ULONG pattern)
 {
-     682:	subq.l #4,sp
+     192:	subq.l #4,sp
     ULONG *screenbuffer = sup_allocVec(EFF1_BPLSIZE * EFF1_BPLDEPTH, MEMF_CHIP);
-     684:	pea 2 <_start+0x2>
-     688:	pea 2800 <effect1.c.0a4c0a9f+0x12be>
-     68c:	jsr 1032 <sup_allocVec>
-     692:	addq.l #8,sp
-     694:	move.l d0,(sp)
+     194:	pea 2 <_start+0x2>
+     198:	pea 2800 <effect1.c.57192aef+0x1353>
+     19c:	jsr fc8 <sup_allocVec>
+     1a2:	addq.l #8,sp
+     1a4:	move.l d0,(sp)
 
     sup_fillLong((ULONG *)screenbuffer, pattern, EFF1_BPLHEIGHT * EFF1_BPLDEPTH, EFF1_BPLWIDTH / 4, 0);
-     696:	clr.l -(sp)
-     698:	pea a <_start+0xa>
-     69c:	pea 100 <main+0x48>
-     6a0:	move.l 20(sp),-(sp)
-     6a4:	move.l 16(sp),-(sp)
-     6a8:	jsr 1170 <sup_fillLong>
-     6ae:	lea 20(sp),sp
+     1a6:	clr.l -(sp)
+     1a8:	pea a <_start+0xa>
+     1ac:	pea 100 <eff1_initDisplay+0x4>
+     1b0:	move.l 20(sp),-(sp)
+     1b4:	move.l 16(sp),-(sp)
+     1b8:	jsr 1106 <sup_fillLong>
+     1be:	lea 20(sp),sp
 
     return screenbuffer;
-     6b2:	move.l (sp),d0
+     1c2:	move.l (sp),d0
 }
-     6b4:	addq.l #4,sp
-     6b6:	rts
+     1c4:	addq.l #4,sp
+     1c6:	rts
 
-000006b8 <eff1_setCopper>:
+000001c8 <eff1_setCopper>:
 
 void eff1_setCopper()
 {
-     6b8:	subq.l #8,sp
+     1c8:	subq.l #8,sp
     volatile struct Custom *custom = (struct Custom *)0xdff000;
-     6ba:	move.l #14675968,4(sp)
-    UWORD highword = (ULONG)eff1_screenBuffer[0] >> 16;
-     6c2:	move.l 3510 <eff1_screenBuffer>,d0
-     6c8:	clr.w d0
-     6ca:	swap d0
-     6cc:	move.w d0,2(sp)
-    UWORD lowword = (ULONG)eff1_screenBuffer[0] & 0xffff;
-     6d0:	move.l 3510 <eff1_screenBuffer>,d0
-     6d6:	move.w d0,(sp)
+     1ca:	move.l #14675968,4(sp)
+    UWORD highword = (ULONG)eff1_screenBuffer[1] >> 16;
+     1d2:	move.l 3466 <eff1_screenBuffer+0x4>,d0
+     1d8:	clr.w d0
+     1da:	swap d0
+     1dc:	move.w d0,2(sp)
+    UWORD lowword = (ULONG)eff1_screenBuffer[1] & 0xffff;
+     1e0:	move.l 3466 <eff1_screenBuffer+0x4>,d0
+     1e6:	move.w d0,(sp)
 
     eff1_copperList[BPL1PTH_COPPER_OFFSET] = highword;
-     6d8:	move.w 2(sp),34ec <eff1_copperList+0x6>
+     1e8:	move.w 2(sp),3440 <eff1_copperList+0x6>
     eff1_copperList[BPL1PTL_COPPER_OFFSET] = lowword;
-     6e0:	move.w (sp),34f0 <eff1_copperList+0xa>
+     1f0:	move.w (sp),3444 <eff1_copperList+0xa>
     custom->cop1lc = (ULONG)eff1_copperList;
-     6e6:	move.l #13542,d0
-     6ec:	movea.l 4(sp),a0
-     6f0:	move.l d0,128(a0)
+     1f6:	move.l #13370,d0
+     1fc:	movea.l 4(sp),a0
+     200:	move.l d0,128(a0)
 }
-     6f4:	nop
-     6f6:	addq.l #8,sp
-     6f8:	rts
+     204:	nop
+     206:	addq.l #8,sp
+     208:	rts
 
-000006fa <eff1_loop>:
+0000020a <eff1_loop>:
     120,120,150,200
 };
 
 void eff1_loop()
 {
     sup_waitVBL();
-     6fa:	jsr 1114 <sup_waitVBL>
+     20a:	jsr 10aa <sup_waitVBL>
     eff1_clear();
-     700:	jsr 72a <eff1_clear>
+     210:	jsr 23a <eff1_clear>
     eff1_draw();
-     706:	jsr 7e8 <eff1_draw>
+     216:	jsr 2c8 <eff1_draw>
     eff1_checkScreen();
-     70c:	jsr c84 <eff1_checkScreen>
+     21c:	jsr 760 <eff1_checkScreen>
     eff1_swapbuffer();
-     712:	jsr 7be <eff1_swapbuffer>
+     222:	jsr 2be <eff1_swapbuffer>
     KPrintF("Effect001 loop!\n");
-     718:	pea 1265 <PutChar+0x4b>
-     71e:	jsr ce4 <KPrintF>
-     724:	addq.l #4,sp
+     228:	pea 11bc <PutChar+0x3c>
+     22e:	jsr c7a <KPrintF>
+     234:	addq.l #4,sp
 }
-     726:	nop
-     728:	rts
+     236:	nop
+     238:	rts
 
-0000072a <eff1_clear>:
+0000023a <eff1_clear>:
 
 void eff1_clear()
 {
     eff1_clearRegion( (UWORD *) eff1_screenBuffer[1]);
-     72a:	move.l 3514 <eff1_screenBuffer+0x4>,d0
-     730:	move.l d0,-(sp)
-     732:	jsr 74e <eff1_clearRegion>
-     738:	addq.l #4,sp
-    eff1_clearRegion( (UWORD *) eff1_scratchPad);
-     73a:	move.l 3518 <eff1_scratchPad>,d0
-     740:	move.l d0,-(sp)
-     742:	jsr 74e <eff1_clearRegion>
-     748:	addq.l #4,sp
+     23a:	move.l 3466 <eff1_screenBuffer+0x4>,d0
+     240:	move.l d0,-(sp)
+     242:	jsr 24e <eff1_clearRegion>
+     248:	addq.l #4,sp
 }
-     74a:	nop
-     74c:	rts
+     24a:	nop
+     24c:	rts
 
-0000074e <eff1_clearRegion>:
+0000024e <eff1_clearRegion>:
 
 void eff1_clearRegion( UWORD *cleartarget)
 {
-     74e:	subq.l #4,sp
-     750:	move.l a6,-(sp)
+     24e:	subq.l #4,sp
+     250:	move.l a6,-(sp)
     volatile struct Custom *custom = (struct Custom *)0xdff000;
-     752:	move.l #14675968,4(sp)
+     252:	move.l #14675968,4(sp)
     WaitBlit();
-     75a:	move.l 3532 <GfxBase>,d0
-     760:	movea.l d0,a6
-     762:	jsr -228(a6)
+     25a:	move.l 3d18 <GfxBase>,d0
+     260:	movea.l d0,a6
+     262:	jsr -228(a6)
 
     custom->bltadat = 0x0000;
-     766:	movea.l 4(sp),a0
-     76a:	move.w #0,116(a0)
+     266:	movea.l 4(sp),a0
+     26a:	move.w #0,116(a0)
     custom->bltafwm = 0xffff;
-     770:	movea.l 4(sp),a0
-     774:	move.w #-1,68(a0)
+     270:	movea.l 4(sp),a0
+     274:	move.w #-1,68(a0)
     custom->bltalwm = 0xffff;
-     77a:	movea.l 4(sp),a0
-     77e:	move.w #-1,70(a0)
+     27a:	movea.l 4(sp),a0
+     27e:	move.w #-1,70(a0)
     custom->bltdmod = 0;
-     784:	movea.l 4(sp),a0
-     788:	move.w #0,102(a0)
+     284:	movea.l 4(sp),a0
+     288:	move.w #0,102(a0)
 
     custom->bltcon0 = 0x1f0;
-     78e:	movea.l 4(sp),a0
-     792:	move.w #496,64(a0)
+     28e:	movea.l 4(sp),a0
+     292:	move.w #496,64(a0)
     custom->bltcon1 = 0;
-     798:	movea.l 4(sp),a0
-     79c:	move.w #0,66(a0)
+     298:	movea.l 4(sp),a0
+     29c:	move.w #0,66(a0)
 
     custom->bltdpt = cleartarget;
-     7a2:	movea.l 4(sp),a0
-     7a6:	move.l 12(sp),84(a0)
+     2a2:	movea.l 4(sp),a0
+     2a6:	move.l 12(sp),84(a0)
     custom->bltsize = (EFF1_BPLHEIGHT<<6)+(EFF1_BPLWIDTH/2);
-     7ac:	movea.l 4(sp),a0
-     7b0:	move.w #16404,88(a0)
+     2ac:	movea.l 4(sp),a0
+     2b0:	move.w #16404,88(a0)
 }
-     7b6:	nop
-     7b8:	movea.l (sp)+,a6
-     7ba:	addq.l #4,sp
-     7bc:	rts
+     2b6:	nop
+     2b8:	movea.l (sp)+,a6
+     2ba:	addq.l #4,sp
+     2bc:	rts
 
-000007be <eff1_swapbuffer>:
-
-void eff1_swapbuffer()
+000002be <eff1_swapbuffer>:
 {
-     7be:	subq.l #4,sp
-    ULONG tmp = (ULONG)eff1_screenBuffer[0];
-     7c0:	move.l 3510 <eff1_screenBuffer>,d0
-     7c6:	move.l d0,(sp)
-    eff1_screenBuffer[0] = eff1_screenBuffer[1];
-     7c8:	move.l 3514 <eff1_screenBuffer+0x4>,d0
-     7ce:	move.l d0,3510 <eff1_screenBuffer>
-    eff1_screenBuffer[1] = (ULONG *)tmp;
-     7d4:	move.l (sp),d0
-     7d6:	move.l d0,3514 <eff1_screenBuffer+0x4>
+    // ULONG tmp = (ULONG)eff1_screenBuffer[0];
+    // eff1_screenBuffer[0] = eff1_screenBuffer[1];
+    // eff1_screenBuffer[1] = (ULONG *)tmp;
 
     eff1_setCopper();
-     7dc:	jsr 6b8 <eff1_setCopper>
+     2be:	jsr 1c8 <eff1_setCopper>
 }
-     7e2:	nop
-     7e4:	addq.l #4,sp
-     7e6:	rts
+     2c4:	nop
+     2c6:	rts
 
-000007e8 <eff1_draw>:
+000002c8 <eff1_draw>:
 
 void eff1_draw()
 {
-     7e8:	       subq.l #4,sp
+     2c8:	       subq.l #8,sp
     UWORD *currentshape = eff1_data;
-     7ea:	       move.l #13472,(sp)
+     2ca:	       move.l #13304,4(sp)
+    eff1_lineCount = 0;
+     2d2:	       clr.w 3d0a <eff1_lineCount>
 
     while (currentshape[0] != EFF1_END)
-     7f0:	   ,-- bra.s 7fe <eff1_draw+0x16>
-        currentshape = eff1_drawShape(currentshape);
-     7f2:	,--|-> move.l (sp),-(sp)
-     7f4:	|  |   jsr 810 <eff1_drawShape>
-     7fa:	|  |   addq.l #4,sp
-     7fc:	|  |   move.l d0,(sp)
+     2d8:	   ,-- bra.s 2ea <eff1_draw+0x22>
+    {
+        currentshape = eff1_prepareShape( currentshape);
+     2da:	,--|-> move.l 4(sp),-(sp)
+     2de:	|  |   jsr 340 <eff1_prepareShape>
+     2e4:	|  |   addq.l #4,sp
+     2e6:	|  |   move.l d0,4(sp)
     while (currentshape[0] != EFF1_END)
-     7fe:	|  '-> movea.l (sp),a0
-     800:	|      move.w (a0),d0
-     802:	|      cmpi.w #323,d0
-     806:	'----- bne.s 7f2 <eff1_draw+0xa>
+     2ea:	|  '-> movea.l 4(sp),a0
+     2ee:	|      move.w (a0),d0
+     2f0:	|      cmpi.w #323,d0
+     2f4:	'----- bne.s 2da <eff1_draw+0x12>
+    }
+
+    eff1_prepareLineBlit();
+     2f6:	       jsr 3d0 <eff1_prepareLineBlit>
+    for(int i=0; i<eff1_lineCount;i++)
+     2fc:	       clr.l (sp)
+     2fe:	   ,-- bra.s 322 <eff1_draw+0x5a>
+    {
+        eff1_blitLine( &eff1_lineBlits[i] );
+     300:	,--|-> move.l (sp),d1
+     302:	|  |   move.l d1,d0
+     304:	|  |   add.l d0,d0
+     306:	|  |   add.l d1,d0
+     308:	|  |   add.l d0,d0
+     30a:	|  |   add.l d0,d0
+     30c:	|  |   sub.l d1,d0
+     30e:	|  |   add.l d0,d0
+     310:	|  |   addi.l #13426,d0
+     316:	|  |   move.l d0,-(sp)
+     318:	|  |   jsr 634 <eff1_blitLine>
+     31e:	|  |   addq.l #4,sp
+    for(int i=0; i<eff1_lineCount;i++)
+     320:	|  |   addq.l #1,(sp)
+     322:	|  '-> move.w 3d0a <eff1_lineCount>,d0
+     328:	|      move.w d0,d0
+     32a:	|      andi.l #65535,d0
+     330:	|      cmp.l (sp),d0
+     332:	'----- bgt.s 300 <eff1_draw+0x38>
+    }
+
+    eff1_fill();
+     334:	       jsr 6d2 <eff1_fill>
 }
-     808:	       nop
-     80a:	       nop
-     80c:	       addq.l #4,sp
-     80e:	       rts
+     33a:	       nop
+     33c:	       addq.l #8,sp
+     33e:	       rts
 
-00000810 <eff1_drawShape>:
+00000340 <eff1_prepareShape>:
 
-UWORD *eff1_drawShape(UWORD *currentshape)
+UWORD *eff1_prepareShape(UWORD *currentshape)
 {
 
     switch( currentshape[0])
-     810:	          movea.l 4(sp),a0
-     814:	          move.w (a0),d0
-     816:	          move.w d0,d0
-     818:	          andi.l #65535,d0
-     81e:	          cmpi.l #322,d0
-     824:	      ,-- beq.s 830 <eff1_drawShape+0x20>
-     826:	      |   cmpi.l #324,d0
-     82c:	   ,--|-- beq.s 842 <eff1_drawShape+0x32>
-     82e:	,--|--|-- bra.s 856 <eff1_drawShape+0x46>
+     340:	    movea.l 4(sp),a0
+     344:	    move.w (a0),d0
+     346:	    move.w d0,d0
+     348:	    andi.l #65535,d0
+     34e:	    cmpi.l #324,d0
+     354:	,-- bne.s 36a <eff1_prepareShape+0x2a>
     {
-        case EFF1_PIXEL:
-            return eff1_drawPixels(&currentshape[1]);
-     830:	|  |  '-> move.l 4(sp),d0
-     834:	|  |      addq.l #2,d0
-     836:	|  |      move.l d0,-(sp)
-     838:	|  |      jsr 858 <eff1_drawPixels>
-     83e:	|  |      addq.l #4,sp
-     840:	+--|----- bra.s 856 <eff1_drawShape+0x46>
-
         case EFF1_LINE:
-            return eff1_drawLines(&currentshape[1]);
-     842:	|  '----> move.l 4(sp),d0
-     846:	|         addq.l #2,d0
-     848:	|         move.l d0,-(sp)
-     84a:	|         jsr 91e <eff1_drawLines>
-     850:	|         addq.l #4,sp
-     852:	+-------- bra.w 856 <eff1_drawShape+0x46>
+            return eff1_prepareLines(&currentshape[1]);
+     356:	|   move.l 4(sp),d0
+     35a:	|   addq.l #2,d0
+     35c:	|   move.l d0,-(sp)
+     35e:	|   jsr 36c <eff1_prepareLines>
+     364:	|   addq.l #4,sp
+     366:	+-- bra.w 36a <eff1_prepareShape+0x2a>
     }
 }
-     856:	'-------> rts
+     36a:	'-> rts
 
-00000858 <eff1_drawPixels>:
+0000036c <eff1_prepareLines>:
 
-UWORD *eff1_drawPixels(UWORD *currentpixel)
+UWORD *eff1_prepareLines(UWORD *currentpixel)
 {
-
-    while (currentpixel[0] != EFF1_SHAPE_END)
-     858:	   ,-- bra.s 884 <eff1_drawPixels+0x2c>
-    {
-        eff1_drawPixel(currentpixel[0], currentpixel[1]);
-     85a:	,--|-> movea.l 4(sp),a0
-     85e:	|  |   addq.l #2,a0
-     860:	|  |   move.w (a0),d0
-     862:	|  |   moveq #0,d1
-     864:	|  |   move.w d0,d1
-     866:	|  |   movea.l 4(sp),a0
-     86a:	|  |   move.w (a0),d0
-     86c:	|  |   move.w d0,d0
-     86e:	|  |   andi.l #65535,d0
-     874:	|  |   move.l d1,-(sp)
-     876:	|  |   move.l d0,-(sp)
-     878:	|  |   jsr 89a <eff1_drawPixel>
-     87e:	|  |   addq.l #8,sp
-        currentpixel += 2;
-     880:	|  |   addq.l #4,4(sp)
-    while (currentpixel[0] != EFF1_SHAPE_END)
-     884:	|  '-> movea.l 4(sp),a0
-     888:	|      move.w (a0),d0
-     88a:	|      cmpi.w #321,d0
-     88e:	'----- bne.s 85a <eff1_drawPixels+0x2>
-    }
-
-    return ++currentpixel;
-     890:	       addq.l #2,4(sp)
-     894:	       move.l 4(sp),d0
-}
-     898:	       rts
-
-0000089a <eff1_drawPixel>:
-
-
-void eff1_drawPixel(UWORD x, UWORD y)
-{
-     89a:	lea -16(sp),sp
-     89e:	move.l d2,-(sp)
-     8a0:	move.l 24(sp),d1
-     8a4:	move.l 28(sp),d0
-     8a8:	move.w d1,d1
-     8aa:	move.w d1,8(sp)
-     8ae:	move.w d0,d0
-     8b0:	move.w d0,6(sp)
-
-    UWORD lineoffset = EFF1_BPLWIDTH * y;
-     8b4:	move.w 6(sp),d0
-     8b8:	muls.w #40,d0
-     8bc:	move.w d0,18(sp)
-    UWORD xoffset = x / 8;
-     8c0:	move.w 8(sp),d0
-     8c4:	lsr.w #3,d0
-     8c6:	move.w d0,16(sp)
-    UWORD xshift = x - xoffset * 8;
-     8ca:	move.w 16(sp),d0
-     8ce:	lsl.w #3,d0
-     8d0:	move.w 8(sp),d1
-     8d4:	sub.w d0,d1
-     8d6:	move.w d1,14(sp)
-
-    UBYTE *pixelmemlocation = (UBYTE *)eff1_screenBuffer[1] + lineoffset + xoffset;
-     8da:	move.l 3514 <eff1_screenBuffer+0x4>,d0
-     8e0:	moveq #0,d2
-     8e2:	move.w 18(sp),d2
-     8e6:	moveq #0,d1
-     8e8:	move.w 16(sp),d1
-     8ec:	add.l d2,d1
-     8ee:	move.l d0,d2
-     8f0:	add.l d1,d2
-     8f2:	move.l d2,10(sp)
-    *pixelmemlocation = *pixelmemlocation | (0x80 >> xshift);
-     8f6:	movea.l 10(sp),a0
-     8fa:	move.b (a0),d0
-     8fc:	move.b d0,d2
-     8fe:	moveq #0,d0
-     900:	move.w 14(sp),d0
-     904:	moveq #127,d1
-     906:	not.b d1
-     908:	asr.l d0,d1
-     90a:	move.l d1,d0
-     90c:	or.b d2,d0
-     90e:	movea.l 10(sp),a0
-     912:	move.b d0,(a0)
-}
-     914:	nop
-     916:	move.l (sp)+,d2
-     918:	lea 16(sp),sp
-     91c:	rts
-
-0000091e <eff1_drawLines>:
-
-UWORD *eff1_drawLines(UWORD *currentpixel)
-{
-     91e:	       subq.l #8,sp
-    BOOL fill = FALSE;
-     920:	       clr.w 6(sp)
-    UWORD *target;
-
-    if(currentpixel[0] == EFF1_FILL)
-     924:	       movea.l 12(sp),a0
-     928:	       move.w (a0),d0
-     92a:	       cmpi.w #325,d0
-     92e:	   ,-- bne.s 944 <eff1_drawLines+0x26>
-    {
-        fill = TRUE;
-     930:	   |   move.w #1,6(sp)
-        target = (UWORD *) eff1_scratchPad;
-     936:	   |   move.l 3518 <eff1_scratchPad>,2(sp)
-        currentpixel++;
-     93e:	   |   addq.l #2,12(sp)
-     942:	,--|-- bra.s 962 <eff1_drawLines+0x44>
-    }
-    else
-    {
-        target = (UWORD *) eff1_screenBuffer[1];
-     944:	|  '-> move.l 3514 <eff1_screenBuffer+0x4>,2(sp)
-    }
-
     while (currentpixel[2] != EFF1_SHAPE_END)
-     94c:	+----- bra.s 962 <eff1_drawLines+0x44>
+     36c:	   ,-- bra.s 3b8 <eff1_prepareLines+0x4c>
     {
-        eff1_drawLine(&currentpixel[0], target);
-     94e:	|  ,-> move.l 2(sp),-(sp)
-     952:	|  |   move.l 16(sp),-(sp)
-     956:	|  |   jsr 98a <eff1_drawLine>
-     95c:	|  |   addq.l #8,sp
+        eff1_prepareLine(&currentpixel[0], (UWORD *) eff1_screenBuffer[1], &eff1_lineBlits[eff1_lineCount]);
+     36e:	,--|-> move.w 3d0a <eff1_lineCount>,d0
+     374:	|  |   moveq #0,d1
+     376:	|  |   move.w d0,d1
+     378:	|  |   move.l d1,d0
+     37a:	|  |   add.l d0,d0
+     37c:	|  |   add.l d1,d0
+     37e:	|  |   add.l d0,d0
+     380:	|  |   add.l d0,d0
+     382:	|  |   sub.l d1,d0
+     384:	|  |   add.l d0,d0
+     386:	|  |   move.l d0,d1
+     388:	|  |   addi.l #13426,d1
+     38e:	|  |   move.l 3466 <eff1_screenBuffer+0x4>,d0
+     394:	|  |   move.l d1,-(sp)
+     396:	|  |   move.l d0,-(sp)
+     398:	|  |   move.l 12(sp),-(sp)
+     39c:	|  |   jsr 422 <eff1_prepareLine>
+     3a2:	|  |   lea 12(sp),sp
+        eff1_lineCount++;
+     3a6:	|  |   move.w 3d0a <eff1_lineCount>,d0
+     3ac:	|  |   addq.w #1,d0
+     3ae:	|  |   move.w d0,3d0a <eff1_lineCount>
         currentpixel += 2;
-     95e:	|  |   addq.l #4,12(sp)
+     3b4:	|  |   addq.l #4,4(sp)
     while (currentpixel[2] != EFF1_SHAPE_END)
-     962:	'--|-> movea.l 12(sp),a0
-     966:	   |   addq.l #4,a0
-     968:	   |   move.w (a0),d0
-     96a:	   |   cmpi.w #321,d0
-     96e:	   '-- bne.s 94e <eff1_drawLines+0x30>
+     3b8:	|  '-> movea.l 4(sp),a0
+     3bc:	|      addq.l #4,a0
+     3be:	|      move.w (a0),d0
+     3c0:	|      cmpi.w #321,d0
+     3c4:	'----- bne.s 36e <eff1_prepareLines+0x2>
     }
     currentpixel += 3;
-     970:	       addq.l #6,12(sp)
-
-    if(fill == TRUE)
-     974:	       cmpi.w #1,6(sp)
-     97a:	   ,-- bne.s 982 <eff1_drawLines+0x64>
-    {
-        eff1_fill();
-     97c:	   |   jsr bf6 <eff1_fill>
-    }
+     3c6:	       addq.l #6,4(sp)
 
     return currentpixel;
-     982:	   '-> move.l 12(sp),d0
+     3ca:	       move.l 4(sp),d0
 }
-     986:	       addq.l #8,sp
-     988:	       rts
+     3ce:	       rts
 
-0000098a <eff1_drawLine>:
+000003d0 <eff1_prepareLineBlit>:
 
-void eff1_drawLine(UWORD *coords, UWORD *dst)
-{
-     98a:	             lea -32(sp),sp
-     98e:	             move.l a6,-(sp)
+/* Must be run the before the fist line is blit and again if the blitter has been used for something else than eff1_blitLine */
+void eff1_prepareLineBlit() {
+     3d0:	subq.l #4,sp
+     3d2:	move.l a6,-(sp)
     volatile struct Custom *custom = (struct Custom *)0xdff000;
-     990:	             move.l #14675968,18(sp)
+     3d4:	move.l #14675968,4(sp)
 
-    WORD bltcon0, bltcon1, bltsize, bltbmod, bltamod;
+    WaitBlit();
+     3dc:	move.l 3d18 <GfxBase>,d0
+     3e2:	movea.l d0,a6
+     3e4:	jsr -228(a6)
+
+    custom->bltadat = 0x8000;
+     3e8:	movea.l 4(sp),a0
+     3ec:	move.w #-32768,116(a0)
+    custom->bltafwm = 0xffff;
+     3f2:	movea.l 4(sp),a0
+     3f6:	move.w #-1,68(a0)
+    custom->bltalwm = 0xffff;
+     3fc:	movea.l 4(sp),a0
+     400:	move.w #-1,70(a0)
+    custom->bltcmod = 40;
+     406:	movea.l 4(sp),a0
+     40a:	move.w #40,96(a0)
+    custom->bltdmod = 40;
+     410:	movea.l 4(sp),a0
+     414:	move.w #40,102(a0)
+}
+     41a:	nop
+     41c:	movea.l (sp)+,a6
+     41e:	addq.l #4,sp
+     420:	rts
+
+00000422 <eff1_prepareLine>:
+
+void eff1_prepareLine(UWORD *coords, UWORD *dst, struct eff1_lineBlit *currentLine)
+{
+     422:	             lea -16(sp),sp
+
     WORD dmin, dmax, derr, offset;
-    WORD bltapt;
 
     WORD x0 = *coords++;
-     998:	             move.l 40(sp),d0
-     99c:	             move.l d0,d1
-     99e:	             addq.l #2,d1
-     9a0:	             move.l d1,40(sp)
-     9a4:	             movea.l d0,a0
-     9a6:	             move.w (a0),d0
-     9a8:	             move.w d0,28(sp)
+     426:	             move.l 20(sp),d0
+     42a:	             move.l d0,d1
+     42c:	             addq.l #2,d1
+     42e:	             move.l d1,20(sp)
+     432:	             movea.l d0,a0
+     434:	             move.w (a0),d0
+     436:	             move.w d0,10(sp)
     WORD y0 = *coords++;
-     9ac:	             move.l 40(sp),d0
-     9b0:	             move.l d0,d1
-     9b2:	             addq.l #2,d1
-     9b4:	             move.l d1,40(sp)
-     9b8:	             movea.l d0,a0
-     9ba:	             move.w (a0),d0
-     9bc:	             move.w d0,26(sp)
+     43a:	             move.l 20(sp),d0
+     43e:	             move.l d0,d1
+     440:	             addq.l #2,d1
+     442:	             move.l d1,20(sp)
+     446:	             movea.l d0,a0
+     448:	             move.w (a0),d0
+     44a:	             move.w d0,8(sp)
     WORD x1 = *coords++;
-     9c0:	             move.l 40(sp),d0
-     9c4:	             move.l d0,d1
-     9c6:	             addq.l #2,d1
-     9c8:	             move.l d1,40(sp)
-     9cc:	             movea.l d0,a0
-     9ce:	             move.w (a0),d0
-     9d0:	             move.w d0,24(sp)
+     44e:	             move.l 20(sp),d0
+     452:	             move.l d0,d1
+     454:	             addq.l #2,d1
+     456:	             move.l d1,20(sp)
+     45a:	             movea.l d0,a0
+     45c:	             move.w (a0),d0
+     45e:	             move.w d0,6(sp)
     WORD y1 = *coords++;
-     9d4:	             move.l 40(sp),d0
-     9d8:	             move.l d0,d1
-     9da:	             addq.l #2,d1
-     9dc:	             move.l d1,40(sp)
-     9e0:	             movea.l d0,a0
-     9e2:	             move.w (a0),d0
-     9e4:	             move.w d0,22(sp)
+     462:	             move.l 20(sp),d0
+     466:	             move.l d0,d1
+     468:	             addq.l #2,d1
+     46a:	             move.l d1,20(sp)
+     46e:	             movea.l d0,a0
+     470:	             move.w (a0),d0
+     472:	             move.w d0,4(sp)
 
     if (y0 == y1)
-     9e8:	             move.w 22(sp),d0
-     9ec:	             cmp.w 26(sp),d0
-     9f0:	,----------- beq.w bec <eff1_drawLine+0x262>
+     476:	             move.w 4(sp),d0
+     47a:	             cmp.w 8(sp),d0
+     47e:	,----------- beq.w 62c <eff1_prepareLine+0x20a>
         return;
 
     if (y0 > y1)
-     9f4:	|            move.w 22(sp),d1
-     9f8:	|            cmp.w 26(sp),d1
-     9fc:	|        ,-- bge.s a22 <eff1_drawLine+0x98>
+     482:	|            move.w 4(sp),d1
+     486:	|            cmp.w 8(sp),d1
+     48a:	|        ,-- bge.s 4b0 <eff1_prepareLine+0x8e>
     {
         eff1_swapr(x0, x1);
-     9fe:	|        |   move.w 28(sp),d1
-     a02:	|        |   move.w 24(sp),d0
-     a06:	|        |   exg d1,d0
-     a08:	|        |   move.w d1,28(sp)
-     a0c:	|        |   move.w d0,24(sp)
+     48c:	|        |   move.w 10(sp),d1
+     490:	|        |   move.w 6(sp),d0
+     494:	|        |   exg d1,d0
+     496:	|        |   move.w d1,10(sp)
+     49a:	|        |   move.w d0,6(sp)
         eff1_swapr(y0, y1);
-     a10:	|        |   move.w 26(sp),d1
-     a14:	|        |   move.w 22(sp),d0
-     a18:	|        |   exg d1,d0
-     a1a:	|        |   move.w d1,26(sp)
-     a1e:	|        |   move.w d0,22(sp)
+     49e:	|        |   move.w 8(sp),d1
+     4a2:	|        |   move.w 4(sp),d0
+     4a6:	|        |   exg d1,d0
+     4a8:	|        |   move.w d1,8(sp)
+     4ac:	|        |   move.w d0,4(sp)
     }
 
     dmax = x1 - x0;
-     a22:	|        '-> move.w 24(sp),d1
-     a26:	|            move.w 28(sp),d0
-     a2a:	|            sub.w d0,d1
-     a2c:	|            move.w d1,30(sp)
+     4b0:	|        '-> move.w 6(sp),d1
+     4b4:	|            move.w 10(sp),d0
+     4b8:	|            sub.w d0,d1
+     4ba:	|            move.w d1,12(sp)
     if (dmax < 0)
-     a30:	|        ,-- bpl.s a3c <eff1_drawLine+0xb2>
+     4be:	|        ,-- bpl.s 4ca <eff1_prepareLine+0xa8>
         dmax = -dmax;
-     a32:	|        |   move.w 30(sp),d0
-     a36:	|        |   neg.w d0
-     a38:	|        |   move.w d0,30(sp)
+     4c0:	|        |   move.w 12(sp),d0
+     4c4:	|        |   neg.w d0
+     4c6:	|        |   move.w d0,12(sp)
 
     dmin = y1 - y0;
-     a3c:	|        '-> move.w 22(sp),d1
-     a40:	|            move.w 26(sp),d0
-     a44:	|            sub.w d0,d1
-     a46:	|            move.w d1,32(sp)
+     4ca:	|        '-> move.w 4(sp),d1
+     4ce:	|            move.w 8(sp),d0
+     4d2:	|            sub.w d0,d1
+     4d4:	|            move.w d1,14(sp)
     if (dmax >= dmin)
-     a4a:	|            move.w 32(sp),d0
-     a4e:	|            cmp.w 30(sp),d0
-     a52:	|     ,----- bgt.s a6e <eff1_drawLine+0xe4>
+     4d8:	|            move.w 14(sp),d0
+     4dc:	|            cmp.w 12(sp),d0
+     4e0:	|     ,----- bgt.s 504 <eff1_prepareLine+0xe2>
     {
         if (x0 >= x1)
-     a54:	|     |      move.w 24(sp),d1
-     a58:	|     |      cmp.w 28(sp),d1
-     a5c:	|     |  ,-- bgt.s a66 <eff1_drawLine+0xdc>
-            bltcon1 = AUL | SUD | LINEMODE | ONEDOT;
-     a5e:	|     |  |   move.w #23,34(sp)
-     a64:	|  ,--|--|-- bra.s a98 <eff1_drawLine+0x10e>
+     4e2:	|     |      move.w 6(sp),d1
+     4e6:	|     |      cmp.w 10(sp),d1
+     4ea:	|     |  ,-- bgt.s 4f8 <eff1_prepareLine+0xd6>
+            currentLine->bltcon1 = AUL | SUD | LINEMODE | ONEDOT;
+     4ec:	|     |  |   movea.l 28(sp),a0
+     4f0:	|     |  |   move.w #23,2(a0)
+     4f6:	|  ,--|--|-- bra.s 536 <eff1_prepareLine+0x114>
         else
-            bltcon1 = SUD | LINEMODE | ONEDOT;
-     a66:	|  |  |  '-> move.w #19,34(sp)
-     a6c:	|  +--|----- bra.s a98 <eff1_drawLine+0x10e>
+            currentLine->bltcon1 = SUD | LINEMODE | ONEDOT;
+     4f8:	|  |  |  '-> movea.l 28(sp),a0
+     4fc:	|  |  |      move.w #19,2(a0)
+     502:	|  +--|----- bra.s 536 <eff1_prepareLine+0x114>
     }
     else
     {
         if (x0 >= x1)
-     a6e:	|  |  '----> move.w 24(sp),d0
-     a72:	|  |         cmp.w 28(sp),d0
-     a76:	|  |  ,----- bgt.s a80 <eff1_drawLine+0xf6>
-            bltcon1 = SUL | LINEMODE | ONEDOT;
-     a78:	|  |  |      move.w #11,34(sp)
-     a7e:	|  |  |  ,-- bra.s a86 <eff1_drawLine+0xfc>
+     504:	|  |  '----> move.w 6(sp),d0
+     508:	|  |         cmp.w 10(sp),d0
+     50c:	|  |  ,----- bgt.s 51a <eff1_prepareLine+0xf8>
+            currentLine->bltcon1 = SUL | LINEMODE | ONEDOT;
+     50e:	|  |  |      movea.l 28(sp),a0
+     512:	|  |  |      move.w #11,2(a0)
+     518:	|  |  |  ,-- bra.s 524 <eff1_prepareLine+0x102>
         else
-            bltcon1 = LINEMODE | ONEDOT;
-     a80:	|  |  '--|-> move.w #3,34(sp)
+            currentLine->bltcon1 = LINEMODE | ONEDOT;
+     51a:	|  |  '--|-> movea.l 28(sp),a0
+     51e:	|  |     |   move.w #3,2(a0)
         eff1_swapr(dmax, dmin);
-     a86:	|  |     '-> move.w 30(sp),d1
-     a8a:	|  |         move.w 32(sp),d0
-     a8e:	|  |         exg d1,d0
-     a90:	|  |         move.w d1,30(sp)
-     a94:	|  |         move.w d0,32(sp)
+     524:	|  |     '-> move.w 12(sp),d1
+     528:	|  |         move.w 14(sp),d0
+     52c:	|  |         exg d1,d0
+     52e:	|  |         move.w d1,12(sp)
+     532:	|  |         move.w d0,14(sp)
     }
 
     offset = y0*EFF1_BPLWIDTH + (x0 >> 3) & ~1;
-     a98:	|  '-------> move.w 26(sp),d0
-     a9c:	|            move.w d0,d1
-     a9e:	|            muls.w #40,d1
-     aa2:	|            move.w 28(sp),d0
-     aa6:	|            asr.w #3,d0
-     aa8:	|            add.w d1,d0
-     aaa:	|            move.w d0,d1
-     aac:	|            andi.w #-2,d1
-     ab0:	|            move.w d1,16(sp)
+     536:	|  '-------> move.w 8(sp),d0
+     53a:	|            move.w d0,d1
+     53c:	|            muls.w #40,d1
+     540:	|            move.w 10(sp),d0
+     544:	|            asr.w #3,d0
+     546:	|            add.w d1,d0
+     548:	|            move.w d0,d1
+     54a:	|            andi.w #-2,d1
+     54e:	|            move.w d1,2(sp)
 
-    bltcon0 = rorw(x0 & 15, 4) | BC0F_LINE_EOR;
-     ab4:	|            move.w 28(sp),d0
-     ab8:	|            ext.l d0
-     aba:	|            moveq #15,d1
-     abc:	|            and.l d1,d0
-     abe:	|            pea 4 <_start+0x4>
-     ac2:	|            move.l d0,-(sp)
-     ac4:	|            jsr 592 <rorw>
-     aca:	|            addq.l #8,sp
-     acc:	|            move.w d0,d1
-     ace:	|            ori.w #2890,d1
-     ad2:	|            move.w d1,14(sp)
-    bltcon1 |= rorw(x0 & 15, 4);
-     ad6:	|            move.w 28(sp),d0
-     ada:	|            ext.l d0
-     adc:	|            moveq #15,d1
-     ade:	|            and.l d1,d0
-     ae0:	|            pea 4 <_start+0x4>
-     ae4:	|            move.l d0,-(sp)
-     ae6:	|            jsr 592 <rorw>
-     aec:	|            addq.l #8,sp
-     aee:	|            or.w d0,34(sp)
+    currentLine->bltcon0 = rorw(x0 & 15, 4) | BC0F_LINE_EOR;
+     552:	|            move.w 10(sp),d0
+     556:	|            ext.l d0
+     558:	|            moveq #15,d1
+     55a:	|            and.l d1,d0
+     55c:	|            pea 4 <_start+0x4>
+     560:	|            move.l d0,-(sp)
+     562:	|            jsr b8 <rorw>
+     568:	|            addq.l #8,sp
+     56a:	|            ori.w #2890,d0
+     56e:	|            movea.l 28(sp),a0
+     572:	|            move.w d0,(a0)
+    currentLine->bltcon1 |= rorw(x0 & 15, 4);
+     574:	|            move.w 10(sp),d0
+     578:	|            ext.l d0
+     57a:	|            moveq #15,d1
+     57c:	|            and.l d1,d0
+     57e:	|            pea 4 <_start+0x4>
+     582:	|            move.l d0,-(sp)
+     584:	|            jsr b8 <rorw>
+     58a:	|            addq.l #8,sp
+     58c:	|            move.w d0,d1
+     58e:	|            movea.l 28(sp),a0
+     592:	|            move.w 2(a0),d0
+     596:	|            or.w d1,d0
+     598:	|            movea.l 28(sp),a0
+     59c:	|            move.w d0,2(a0)
 
     dmin <<= 1;
-     af2:	|            move.w 32(sp),d0
-     af6:	|            add.w d0,d0
-     af8:	|            move.w d0,32(sp)
+     5a0:	|            move.w 14(sp),d0
+     5a4:	|            add.w d0,d0
+     5a6:	|            move.w d0,14(sp)
     derr = dmin - dmax;
-     afc:	|            move.w 32(sp),d1
-     b00:	|            move.w 30(sp),d0
-     b04:	|            sub.w d0,d1
-     b06:	|            move.w d1,12(sp)
+     5aa:	|            move.w 14(sp),d1
+     5ae:	|            move.w 12(sp),d0
+     5b2:	|            sub.w d0,d1
+     5b4:	|            move.w d1,(sp)
     if (derr < 0)
-     b0a:	|        ,-- bpl.s b12 <eff1_drawLine+0x188>
-        bltcon1 |= SIGNFLAG;
-     b0c:	|        |   ori.w #64,34(sp)
+     5b6:	|        ,-- bpl.s 5cc <eff1_prepareLine+0x1aa>
+        currentLine->bltcon1 |= SIGNFLAG;
+     5b8:	|        |   movea.l 28(sp),a0
+     5bc:	|        |   move.w 2(a0),d0
+     5c0:	|        |   ori.w #64,d0
+     5c4:	|        |   movea.l 28(sp),a0
+     5c8:	|        |   move.w d0,2(a0)
 
-    bltamod = derr - dmax;
-     b12:	|        '-> move.w 12(sp),d1
-     b16:	|            move.w 30(sp),d0
-     b1a:	|            sub.w d0,d1
-     b1c:	|            move.w d1,10(sp)
-    bltbmod = dmin;
-     b20:	|            move.w 32(sp),8(sp)
-    bltsize = (dmax << 6) + 66;
-     b26:	|            move.w 30(sp),d0
-     b2a:	|            lsl.w #6,d0
-     b2c:	|            addi.w #66,d0
-     b30:	|            move.w d0,6(sp)
-    bltapt = derr;
-     b34:	|            move.w 12(sp),4(sp)
+    currentLine->bltamod = derr - dmax;
+     5cc:	|        '-> move.w (sp),d1
+     5ce:	|            move.w 12(sp),d0
+     5d2:	|            sub.w d0,d1
+     5d4:	|            movea.l 28(sp),a0
+     5d8:	|            move.w d1,8(a0)
+    currentLine->bltbmod = dmin;
+     5dc:	|            move.w 14(sp),d0
+     5e0:	|            movea.l 28(sp),a0
+     5e4:	|            move.w d0,10(a0)
+    currentLine->bltsize = (dmax << 6) + 66;
+     5e8:	|            move.w 12(sp),d0
+     5ec:	|            lsl.w #6,d0
+     5ee:	|            addi.w #66,d0
+     5f2:	|            movea.l 28(sp),a0
+     5f6:	|            move.w d0,20(a0)
+    currentLine->bltapt = derr;
+     5fa:	|            movea.w (sp),a1
+     5fc:	|            movea.l 28(sp),a0
+     600:	|            move.l a1,4(a0)
+    currentLine->bltcpt = (APTR) dst + offset;
+     604:	|            movea.w 2(sp),a0
+     608:	|            move.l 24(sp),d0
+     60c:	|            add.l a0,d0
+     60e:	|            movea.l 28(sp),a0
+     612:	|            move.l d0,12(a0)
+    currentLine->bltdpt = (APTR) eff1_dumpyard + offset;
+     616:	|            move.l 346a <eff1_dumpyard>,d0
+     61c:	|            movea.w 2(sp),a0
+     620:	|            add.l a0,d0
+     622:	|            movea.l 28(sp),a0
+     626:	|            move.l d0,16(a0)
+     62a:	|        ,-- bra.s 62e <eff1_prepareLine+0x20c>
+        return;
+     62c:	'--------|-> nop
+}
+     62e:	         '-> lea 16(sp),sp
+     632:	             rts
+
+00000634 <eff1_blitLine>:
+
+/* If this routine fails horribly you might not have run eff1_prepareblitline. */
+void eff1_blitLine( struct eff1_lineBlit *currentLine)
+{
+     634:	subq.l #4,sp
+     636:	move.l a6,-(sp)
+    volatile struct Custom *custom = (struct Custom *)0xdff000;
+     638:	move.l #14675968,4(sp)
 
     WaitBlit();
-     b3a:	|            move.l 3532 <GfxBase>,d0
-     b40:	|            movea.l d0,a6
-     b42:	|            jsr -228(a6)
+     640:	move.l 3d18 <GfxBase>,d0
+     646:	movea.l d0,a6
+     648:	jsr -228(a6)
 
-    custom->bltadat = 0x8000;
-     b46:	|            movea.l 18(sp),a0
-     b4a:	|            move.w #-32768,116(a0)
-    custom->bltafwm = 0xffff;
-     b50:	|            movea.l 18(sp),a0
-     b54:	|            move.w #-1,68(a0)
-    custom->bltalwm = 0xffff;
-     b5a:	|            movea.l 18(sp),a0
-     b5e:	|            move.w #-1,70(a0)
-    custom->bltcmod = 40;
-     b64:	|            movea.l 18(sp),a0
-     b68:	|            move.w #40,96(a0)
-    custom->bltdmod = 40;
-     b6e:	|            movea.l 18(sp),a0
-     b72:	|            move.w #40,102(a0)
-
-    custom->bltcon0 = bltcon0;
-     b78:	|            move.w 14(sp),d0
-     b7c:	|            movea.l 18(sp),a0
-     b80:	|            move.w d0,64(a0)
-    custom->bltcon1 = bltcon1;
-     b84:	|            move.w 34(sp),d0
-     b88:	|            movea.l 18(sp),a0
-     b8c:	|            move.w d0,66(a0)
-    custom->bltapt = (void *)bltapt;
-     b90:	|            movea.w 4(sp),a0
-     b94:	|            move.l a0,d0
-     b96:	|            movea.l 18(sp),a0
-     b9a:	|            move.l d0,80(a0)
-    custom->bltbmod = bltbmod;
-     b9e:	|            move.w 8(sp),d0
-     ba2:	|            movea.l 18(sp),a0
-     ba6:	|            move.w d0,98(a0)
-    custom->bltamod = bltamod;
-     baa:	|            move.w 10(sp),d0
-     bae:	|            movea.l 18(sp),a0
-     bb2:	|            move.w d0,100(a0)
-    custom->bltcpt = (UBYTE *)dst + offset;
-     bb6:	|            movea.w 16(sp),a0
-     bba:	|            move.l 44(sp),d0
-     bbe:	|            add.l a0,d0
-     bc0:	|            movea.l 18(sp),a0
-     bc4:	|            move.l d0,72(a0)
-    custom->bltdpt = (UBYTE *)dumpfirstpixel;
-     bc8:	|            move.w 350e <dumpfirstpixel.0>,d0
-     bce:	|            move.w d0,d0
-     bd0:	|            andi.l #65535,d0
-     bd6:	|            movea.l 18(sp),a0
-     bda:	|            move.l d0,84(a0)
-    custom->bltsize = bltsize;
-     bde:	|            move.w 6(sp),d0
-     be2:	|            movea.l 18(sp),a0
-     be6:	|            move.w d0,88(a0)
-     bea:	|        ,-- bra.s bee <eff1_drawLine+0x264>
-        return;
-     bec:	'--------|-> nop
+    custom->bltcon0 = currentLine->bltcon0;
+     64c:	movea.l 12(sp),a0
+     650:	move.w (a0),d0
+     652:	movea.l 4(sp),a0
+     656:	move.w d0,64(a0)
+    custom->bltcon1 = currentLine->bltcon1;
+     65a:	movea.l 12(sp),a0
+     65e:	move.w 2(a0),d0
+     662:	movea.l 4(sp),a0
+     666:	move.w d0,66(a0)
+    custom->bltapt = (void *)currentLine->bltapt;
+     66a:	movea.l 12(sp),a0
+     66e:	move.l 4(a0),d0
+     672:	movea.l 4(sp),a0
+     676:	move.l d0,80(a0)
+    custom->bltbmod = currentLine->bltbmod;
+     67a:	movea.l 12(sp),a0
+     67e:	move.w 10(a0),d0
+     682:	movea.l 4(sp),a0
+     686:	move.w d0,98(a0)
+    custom->bltamod = currentLine->bltamod;
+     68a:	movea.l 12(sp),a0
+     68e:	move.w 8(a0),d0
+     692:	movea.l 4(sp),a0
+     696:	move.w d0,100(a0)
+    custom->bltcpt = currentLine->bltcpt;
+     69a:	movea.l 12(sp),a0
+     69e:	move.l 12(a0),d0
+     6a2:	movea.l 4(sp),a0
+     6a6:	move.l d0,72(a0)
+    custom->bltdpt = currentLine->bltdpt;
+     6aa:	movea.l 12(sp),a0
+     6ae:	move.l 16(a0),d0
+     6b2:	movea.l 4(sp),a0
+     6b6:	move.l d0,84(a0)
+    custom->bltsize = currentLine->bltsize;
+     6ba:	movea.l 12(sp),a0
+     6be:	move.w 20(a0),d0
+     6c2:	movea.l 4(sp),a0
+     6c6:	move.w d0,88(a0)
 }
-     bee:	         '-> movea.l (sp)+,a6
-     bf0:	             lea 32(sp),sp
-     bf4:	             rts
+     6ca:	nop
+     6cc:	movea.l (sp)+,a6
+     6ce:	addq.l #4,sp
+     6d0:	rts
 
-00000bf6 <eff1_fill>:
+000006d2 <eff1_fill>:
 
 void eff1_fill()
 {
-     bf6:	subq.l #4,sp
-     bf8:	move.l a6,-(sp)
+     6d2:	subq.l #4,sp
+     6d4:	move.l a6,-(sp)
     volatile struct Custom *custom = (struct Custom *)0xdff000;
-     bfa:	move.l #14675968,4(sp)
+     6d6:	move.l #14675968,4(sp)
 
     WaitBlit();
-     c02:	move.l 3532 <GfxBase>,d0
-     c08:	movea.l d0,a6
-     c0a:	jsr -228(a6)
+     6de:	move.l 3d18 <GfxBase>,d0
+     6e4:	movea.l d0,a6
+     6e6:	jsr -228(a6)
 
     custom->bltafwm = 0xffff;
-     c0e:	movea.l 4(sp),a0
-     c12:	move.w #-1,68(a0)
+     6ea:	movea.l 4(sp),a0
+     6ee:	move.w #-1,68(a0)
     custom->bltalwm = 0xffff;
-     c18:	movea.l 4(sp),a0
-     c1c:	move.w #-1,70(a0)
+     6f4:	movea.l 4(sp),a0
+     6f8:	move.w #-1,70(a0)
     custom->bltamod = 0;
-     c22:	movea.l 4(sp),a0
-     c26:	move.w #0,100(a0)
+     6fe:	movea.l 4(sp),a0
+     702:	move.w #0,100(a0)
     custom->bltdmod = 0;
-     c2c:	movea.l 4(sp),a0
-     c30:	move.w #0,102(a0)
+     708:	movea.l 4(sp),a0
+     70c:	move.w #0,102(a0)
     custom->bltcon0 = 0x9f0;
-     c36:	movea.l 4(sp),a0
-     c3a:	move.w #2544,64(a0)
+     712:	movea.l 4(sp),a0
+     716:	move.w #2544,64(a0)
     custom->bltcon1 = 0xa;
-     c40:	movea.l 4(sp),a0
-     c44:	move.w #10,66(a0)
-    custom->bltapt = (APTR) eff1_scratchPad+EFF1_BPLWIDTH*EFF1_BPLHEIGHT-2;
-     c4a:	move.l 3518 <eff1_scratchPad>,d0
-     c50:	addi.l #10238,d0
-     c56:	movea.l 4(sp),a0
-     c5a:	move.l d0,80(a0)
+     71c:	movea.l 4(sp),a0
+     720:	move.w #10,66(a0)
+    custom->bltapt = (APTR) eff1_screenBuffer[1] +EFF1_BPLWIDTH*EFF1_BPLHEIGHT-2;
+     726:	move.l 3466 <eff1_screenBuffer+0x4>,d0
+     72c:	addi.l #10238,d0
+     732:	movea.l 4(sp),a0
+     736:	move.l d0,80(a0)
     custom->bltdpt = (APTR) eff1_screenBuffer[1] +EFF1_BPLWIDTH*EFF1_BPLHEIGHT-2;
-     c5e:	move.l 3514 <eff1_screenBuffer+0x4>,d0
-     c64:	addi.l #10238,d0
-     c6a:	movea.l 4(sp),a0
-     c6e:	move.l d0,84(a0)
+     73a:	move.l 3466 <eff1_screenBuffer+0x4>,d0
+     740:	addi.l #10238,d0
+     746:	movea.l 4(sp),a0
+     74a:	move.l d0,84(a0)
     custom->bltsize = (EFF1_BPLHEIGHT<<6)+(EFF1_BPLWIDTH/2);
-     c72:	movea.l 4(sp),a0
-     c76:	move.w #16404,88(a0)
+     74e:	movea.l 4(sp),a0
+     752:	move.w #16404,88(a0)
 }
-     c7c:	nop
-     c7e:	movea.l (sp)+,a6
-     c80:	addq.l #4,sp
-     c82:	rts
+     758:	nop
+     75a:	movea.l (sp)+,a6
+     75c:	addq.l #4,sp
+     75e:	rts
 
-00000c84 <eff1_checkScreen>:
+00000760 <eff1_checkScreen>:
 
 void eff1_checkScreen()
 {
     if (!sup_checkMemory(eff1_screenBuffer[0]))
-     c84:	    move.l 3510 <eff1_screenBuffer>,d0
-     c8a:	    move.l d0,-(sp)
-     c8c:	    jsr 10cc <sup_checkMemory>
-     c92:	    addq.l #4,sp
-     c94:	    tst.w d0
-     c96:	,-- bne.s ca6 <eff1_checkScreen+0x22>
+     760:	    move.l 3462 <eff1_screenBuffer>,d0
+     766:	    move.l d0,-(sp)
+     768:	    jsr 1062 <sup_checkMemory>
+     76e:	    addq.l #4,sp
+     770:	    tst.w d0
+     772:	,-- bne.s 782 <eff1_checkScreen+0x22>
     {
         KPrintF("sup_checkMemory: Memory corruption on eff1_screenBuffer1");
-     c98:	|   pea 1276 <PutChar+0x5c>
-     c9e:	|   jsr ce4 <KPrintF>
-     ca4:	|   addq.l #4,sp
+     774:	|   pea 11cd <PutChar+0x4d>
+     77a:	|   jsr c7a <KPrintF>
+     780:	|   addq.l #4,sp
     }
     if (!sup_checkMemory(eff1_screenBuffer[1]))
-     ca6:	'-> move.l 3514 <eff1_screenBuffer+0x4>,d0
-     cac:	    move.l d0,-(sp)
-     cae:	    jsr 10cc <sup_checkMemory>
-     cb4:	    addq.l #4,sp
-     cb6:	    tst.w d0
-     cb8:	,-- bne.s cc8 <eff1_checkScreen+0x44>
+     782:	'-> move.l 3466 <eff1_screenBuffer+0x4>,d0
+     788:	    move.l d0,-(sp)
+     78a:	    jsr 1062 <sup_checkMemory>
+     790:	    addq.l #4,sp
+     792:	    tst.w d0
+     794:	,-- bne.s 7a4 <eff1_checkScreen+0x44>
     {
         KPrintF("sup_checkMemory: Memory corruption on eff1_screenBuffer2");
-     cba:	|   pea 12af <PutChar+0x95>
-     cc0:	|   jsr ce4 <KPrintF>
-     cc6:	|   addq.l #4,sp
+     796:	|   pea 1206 <PutChar+0x86>
+     79c:	|   jsr c7a <KPrintF>
+     7a2:	|   addq.l #4,sp
     }
 }
-     cc8:	'-> nop
-     cca:	    rts
+     7a4:	'-> nop
+     7a6:	    rts
 
-00000ccc <controlDemo>:
+000007a8 <SupervisorGetVBR>:
+static APTR SystemIrq;
+
+struct View *ActiView;
+
+static __attribute__((interrupt)) void SupervisorGetVBR() {
+	__asm__ volatile(".short 0x4e7a, 0x0801"); // movec.l vbr, d0
+     7a8:	.short 0x4e7a
+     7aa:	btst #113,d1
+}
+     7ae:	rte
+
+000007b0 <GetVBR>:
+
+static APTR GetVBR(void) {
+     7b0:	    lea -12(sp),sp
+     7b4:	    move.l a6,-(sp)
+     7b6:	    move.l d7,-(sp)
+	APTR vbr = 0;
+     7b8:	    clr.l 16(sp)
+	if (SysBase->AttnFlags & AFF_68010)
+     7bc:	    movea.l 3d0c <SysBase>,a0
+     7c2:	    move.w 296(a0),d0
+     7c6:	    move.w d0,d0
+     7c8:	    andi.l #65535,d0
+     7ce:	    moveq #1,d1
+     7d0:	    and.l d1,d0
+     7d2:	,-- beq.s 7fc <GetVBR+0x4c>
+		vbr = (APTR)Supervisor((ULONG (*)())SupervisorGetVBR);
+     7d4:	|   move.l #1960,12(sp)
+     7dc:	|   move.l 3d0c <SysBase>,d0
+     7e2:	|   movea.l d0,a6
+     7e4:	|   move.l 12(sp),d7
+     7e8:	|   exg d7,a5
+     7ea:	|   jsr -30(a6)
+     7ee:	|   exg d7,a5
+     7f0:	|   move.l d0,8(sp)
+     7f4:	|   move.l 8(sp),d0
+     7f8:	|   move.l d0,16(sp)
+
+	return vbr;
+     7fc:	'-> move.l 16(sp),d0
+}
+     800:	    move.l (sp)+,d7
+     802:	    movea.l (sp)+,a6
+     804:	    lea 12(sp),sp
+     808:	    rts
+
+0000080a <SetInterruptHandler>:
+
+void SetInterruptHandler(APTR interrupt) {
+	*(volatile APTR*)(((UBYTE*)VBR)+0x6c) = interrupt;
+     80a:	movea.l 3d22 <VBR>,a0
+     810:	lea 108(a0),a0
+     814:	move.l 4(sp),(a0)
+}
+     818:	nop
+     81a:	rts
+
+0000081c <GetInterruptHandler>:
+
+APTR GetInterruptHandler() {
+	return *(volatile APTR*)(((UBYTE*)VBR)+0x6c);
+     81c:	movea.l 3d22 <VBR>,a0
+     822:	move.l 108(a0),d0
+}
+     826:	rts
+
+00000828 <TakeSystem>:
+	UWORD tst=*(volatile UWORD*)&custom->dmaconr; //for compatiblity a1000
+	(void)tst;
+	while (*(volatile UWORD*)&custom->dmaconr&(1<<14)) {} //blitter busy wait
+}
+
+void TakeSystem() {
+     828:	       subq.l #8,sp
+     82a:	       move.l a6,-(sp)
+	Forbid();
+     82c:	       move.l 3d0c <SysBase>,d0
+     832:	       movea.l d0,a6
+     834:	       jsr -132(a6)
+	//Save current interrupts and DMA settings so we can restore them upon exit.
+	SystemADKCON=custom->adkconr;
+     838:	       movea.l 3d10 <custom>,a0
+     83e:	       move.w 16(a0),d0
+     842:	       move.w d0,3d20 <SystemADKCON>
+	SystemInts=custom->intenar;
+     848:	       movea.l 3d10 <custom>,a0
+     84e:	       move.w 28(a0),d0
+     852:	       move.w d0,3d1c <SystemInts>
+	SystemDMA=custom->dmaconr;
+     858:	       movea.l 3d10 <custom>,a0
+     85e:	       move.w 2(a0),d0
+     862:	       move.w d0,3d1e <SystemDMA>
+	ActiView=GfxBase->ActiView; //store current view
+     868:	       movea.l 3d18 <GfxBase>,a0
+     86e:	       move.l 34(a0),d0
+     872:	       move.l d0,3d2a <ActiView>
+
+	LoadView(0);
+     878:	       clr.l 4(sp)
+     87c:	       move.l 3d18 <GfxBase>,d0
+     882:	       movea.l d0,a6
+     884:	       movea.l 4(sp),a1
+     888:	       jsr -222(a6)
+	WaitTOF();
+     88c:	       move.l 3d18 <GfxBase>,d0
+     892:	       movea.l d0,a6
+     894:	       jsr -270(a6)
+	WaitTOF();
+     898:	       move.l 3d18 <GfxBase>,d0
+     89e:	       movea.l d0,a6
+     8a0:	       jsr -270(a6)
+
+	sup_waitVBL();
+     8a4:	       jsr 10aa <sup_waitVBL>
+	sup_waitVBL();
+     8aa:	       jsr 10aa <sup_waitVBL>
+
+	OwnBlitter();
+     8b0:	       move.l 3d18 <GfxBase>,d0
+     8b6:	       movea.l d0,a6
+     8b8:	       jsr -456(a6)
+	WaitBlit();
+     8bc:	       move.l 3d18 <GfxBase>,d0
+     8c2:	       movea.l d0,a6
+     8c4:	       jsr -228(a6)
+	Disable();
+     8c8:	       move.l 3d0c <SysBase>,d0
+     8ce:	       movea.l d0,a6
+     8d0:	       jsr -120(a6)
+
+	custom->intena=0x7fff;//disable all interrupts
+     8d4:	       movea.l 3d10 <custom>,a0
+     8da:	       move.w #32767,154(a0)
+	custom->intreq=0x7fff;//Clear any interrupts that were pending
+     8e0:	       movea.l 3d10 <custom>,a0
+     8e6:	       move.w #32767,156(a0)
+
+	custom->dmacon=0x7fff;//Clear all DMA channels
+     8ec:	       movea.l 3d10 <custom>,a0
+     8f2:	       move.w #32767,150(a0)
+
+	//set all colors black
+	for(int a=0;a<32;a++)
+     8f8:	       clr.l 8(sp)
+     8fc:	   ,-- bra.s 91a <TakeSystem+0xf2>
+		custom->color[a]=0;
+     8fe:	,--|-> movea.l 3d10 <custom>,a0
+     904:	|  |   move.l 8(sp),d0
+     908:	|  |   addi.l #192,d0
+     90e:	|  |   add.l d0,d0
+     910:	|  |   move.w #0,(0,a0,d0.l)
+	for(int a=0;a<32;a++)
+     916:	|  |   addq.l #1,8(sp)
+     91a:	|  '-> moveq #31,d0
+     91c:	|      cmp.l 8(sp),d0
+     920:	'----- bge.s 8fe <TakeSystem+0xd6>
+
+	sup_waitVBL();
+     922:	       jsr 10aa <sup_waitVBL>
+	sup_waitVBL();
+     928:	       jsr 10aa <sup_waitVBL>
+
+	VBR=GetVBR();
+     92e:	       jsr 7b0 <GetVBR>
+     934:	       move.l d0,3d22 <VBR>
+	SystemIrq=GetInterruptHandler(); //store interrupt register
+     93a:	       jsr 81c <GetInterruptHandler>
+     940:	       move.l d0,3d26 <SystemIrq>
+}
+     946:	       nop
+     948:	       movea.l (sp)+,a6
+     94a:	       addq.l #8,sp
+     94c:	       rts
+
+0000094e <FreeSystem>:
+
+void FreeSystem() {
+     94e:	subq.l #4,sp
+     950:	move.l a6,-(sp)
+	sup_waitVBL();
+     952:	jsr 10aa <sup_waitVBL>
+	WaitBlit();
+     958:	move.l 3d18 <GfxBase>,d0
+     95e:	movea.l d0,a6
+     960:	jsr -228(a6)
+	custom->intena=0x7fff;//disable all interrupts
+     964:	movea.l 3d10 <custom>,a0
+     96a:	move.w #32767,154(a0)
+	custom->intreq=0x7fff;//Clear any interrupts that were pending
+     970:	movea.l 3d10 <custom>,a0
+     976:	move.w #32767,156(a0)
+	custom->dmacon=0x7fff;//Clear all DMA channels
+     97c:	movea.l 3d10 <custom>,a0
+     982:	move.w #32767,150(a0)
+
+	//restore interrupts
+	SetInterruptHandler(SystemIrq);
+     988:	move.l 3d26 <SystemIrq>,d0
+     98e:	move.l d0,-(sp)
+     990:	jsr 80a <SetInterruptHandler>
+     996:	addq.l #4,sp
+
+	/*Restore system copper list(s). */
+	custom->cop1lc=(ULONG)GfxBase->copinit;
+     998:	movea.l 3d18 <GfxBase>,a0
+     99e:	move.l 38(a0),d0
+     9a2:	movea.l 3d10 <custom>,a0
+     9a8:	move.l d0,128(a0)
+	custom->cop2lc=(ULONG)GfxBase->LOFlist;
+     9ac:	movea.l 3d18 <GfxBase>,a0
+     9b2:	move.l 50(a0),d0
+     9b6:	movea.l 3d10 <custom>,a0
+     9bc:	move.l d0,132(a0)
+	custom->copjmp1=0x7fff; //start coppper
+     9c0:	movea.l 3d10 <custom>,a0
+     9c6:	move.w #32767,136(a0)
+
+	/*Restore all interrupts and DMA settings. */
+	custom->intena=SystemInts|0x8000;
+     9cc:	move.w 3d1c <SystemInts>,d0
+     9d2:	movea.l 3d10 <custom>,a0
+     9d8:	ori.w #-32768,d0
+     9dc:	move.w d0,154(a0)
+	custom->dmacon=SystemDMA|0x8000;
+     9e0:	move.w 3d1e <SystemDMA>,d0
+     9e6:	movea.l 3d10 <custom>,a0
+     9ec:	ori.w #-32768,d0
+     9f0:	move.w d0,150(a0)
+	custom->adkcon=SystemADKCON|0x8000;
+     9f4:	move.w 3d20 <SystemADKCON>,d0
+     9fa:	movea.l 3d10 <custom>,a0
+     a00:	ori.w #-32768,d0
+     a04:	move.w d0,158(a0)
+
+    // democontrol();
+
+	WaitBlit();
+     a08:	move.l 3d18 <GfxBase>,d0
+     a0e:	movea.l d0,a6
+     a10:	jsr -228(a6)
+	DisownBlitter();
+     a14:	move.l 3d18 <GfxBase>,d0
+     a1a:	movea.l d0,a6
+     a1c:	jsr -462(a6)
+	Enable();
+     a20:	move.l 3d0c <SysBase>,d0
+     a26:	movea.l d0,a6
+     a28:	jsr -126(a6)
+
+	LoadView(ActiView);
+     a2c:	move.l 3d2a <ActiView>,4(sp)
+     a34:	move.l 3d18 <GfxBase>,d0
+     a3a:	movea.l d0,a6
+     a3c:	movea.l 4(sp),a1
+     a40:	jsr -222(a6)
+	WaitTOF();
+     a44:	move.l 3d18 <GfxBase>,d0
+     a4a:	movea.l d0,a6
+     a4c:	jsr -270(a6)
+	WaitTOF();
+     a50:	move.l 3d18 <GfxBase>,d0
+     a56:	movea.l d0,a6
+     a58:	jsr -270(a6)
+
+	Permit();
+     a5c:	move.l 3d0c <SysBase>,d0
+     a62:	movea.l d0,a6
+     a64:	jsr -138(a6)
+}
+     a68:	nop
+     a6a:	movea.l (sp)+,a6
+     a6c:	addq.l #4,sp
+     a6e:	rts
+
+00000a70 <interruptHandler>:
+__attribute__((always_inline)) inline short MouseRight(){return !((*(volatile UWORD*)0xdff016)&(1<<10));}
+
+// DEMO - EMBED
+volatile short frameCounter = 0;
+
+static __attribute__((interrupt)) void interruptHandler() {
+     a70:	move.l a0,-(sp)
+     a72:	move.l d0,-(sp)
+	custom->intreq=(1<<INTB_VERTB); custom->intreq=(1<<INTB_VERTB); //reset vbl req. twice for a4000 bug.
+     a74:	movea.l 3d10 <custom>,a0
+     a7a:	move.w #32,156(a0)
+     a80:	movea.l 3d10 <custom>,a0
+     a86:	move.w #32,156(a0)
+
+	// DEMO - increment frameCounter
+	frameCounter++;
+     a8c:	move.w 3d2e <frameCounter>,d0
+     a92:	addq.w #1,d0
+     a94:	move.w d0,3d2e <frameCounter>
+}
+     a9a:	nop
+     a9c:	move.l (sp)+,d0
+     a9e:	movea.l (sp)+,a0
+     aa0:	rte
+
+00000aa2 <main>:
+static void Wait10() { WaitLine(0x10); }
+static void Wait11() { WaitLine(0x11); }
+static void Wait12() { WaitLine(0x12); }
+static void Wait13() { WaitLine(0x13); }
+
+int main() {
+     aa2:	    lea -64(sp),sp
+     aa6:	    movem.l d2-d3/a6,-(sp)
+	SysBase = *((struct ExecBase**)4UL);
+     aaa:	    movea.w #4,a0
+     aae:	    move.l (a0),d0
+     ab0:	    move.l d0,3d0c <SysBase>
+	custom = (struct Custom*)0xdff000;
+     ab6:	    move.l #14675968,3d10 <custom>
+
+	// We will use the graphics library only to locate and restore the system copper list once we are through.
+	GfxBase = (struct GfxBase *)OpenLibrary((CONST_STRPTR)"graphics.library",0);
+     ac0:	    move.l #4671,72(sp)
+     ac8:	    clr.l 68(sp)
+     acc:	    move.l 3d0c <SysBase>,d0
+     ad2:	    movea.l d0,a6
+     ad4:	    movea.l 72(sp),a1
+     ad8:	    move.l 68(sp),d0
+     adc:	    jsr -552(a6)
+     ae0:	    move.l d0,64(sp)
+     ae4:	    move.l 64(sp),d0
+     ae8:	    move.l d0,3d18 <GfxBase>
+	if (!GfxBase)
+     aee:	    move.l 3d18 <GfxBase>,d0
+     af4:	,-- bne.s b0a <main+0x68>
+		Exit(0);
+     af6:	|   clr.l 60(sp)
+     afa:	|   move.l 3d14 <DOSBase>,d0
+     b00:	|   movea.l d0,a6
+     b02:	|   move.l 60(sp),d1
+     b06:	|   jsr -144(a6)
+
+	// used for printing
+	DOSBase = (struct DosLibrary*)OpenLibrary((CONST_STRPTR)"dos.library", 0);
+     b0a:	'-> move.l #4688,56(sp)
+     b12:	    clr.l 52(sp)
+     b16:	    move.l 3d0c <SysBase>,d0
+     b1c:	    movea.l d0,a6
+     b1e:	    movea.l 56(sp),a1
+     b22:	    move.l 52(sp),d0
+     b26:	    jsr -552(a6)
+     b2a:	    move.l d0,48(sp)
+     b2e:	    move.l 48(sp),d0
+     b32:	    move.l d0,3d14 <DOSBase>
+	if (!DOSBase)
+     b38:	    move.l 3d14 <DOSBase>,d0
+     b3e:	,-- bne.s b54 <main+0xb2>
+		Exit(0);
+     b40:	|   clr.l 44(sp)
+     b44:	|   move.l 3d14 <DOSBase>,d0
+     b4a:	|   movea.l d0,a6
+     b4c:	|   move.l 44(sp),d1
+     b50:	|   jsr -144(a6)
+
+	KPrintF("Hello debugger from Amiga!\n");
+     b54:	'-> pea 125c <PutChar+0xdc>
+     b5a:	    jsr c7a <KPrintF>
+     b60:	    addq.l #4,sp
+
+	Write(Output(), (APTR)"Hello console!\n", 15);
+     b62:	    move.l 3d14 <DOSBase>,d0
+     b68:	    movea.l d0,a6
+     b6a:	    jsr -60(a6)
+     b6e:	    move.l d0,40(sp)
+     b72:	    move.l 40(sp),d0
+     b76:	    move.l d0,36(sp)
+     b7a:	    move.l #4728,32(sp)
+     b82:	    moveq #15,d0
+     b84:	    move.l d0,28(sp)
+     b88:	    move.l 3d14 <DOSBase>,d0
+     b8e:	    movea.l d0,a6
+     b90:	    move.l 36(sp),d1
+     b94:	    move.l 32(sp),d2
+     b98:	    move.l 28(sp),d3
+     b9c:	    jsr -48(a6)
+     ba0:	    move.l d0,24(sp)
+	Delay(50);
+     ba4:	    moveq #50,d0
+     ba6:	    move.l d0,20(sp)
+     baa:	    move.l 3d14 <DOSBase>,d0
+     bb0:	    movea.l d0,a6
+     bb2:	    move.l 20(sp),d1
+     bb6:	    jsr -198(a6)
+
+	warpmode(1);
+     bba:	    pea 1 <_start+0x1>
+     bbe:	    jsr ce4 <warpmode>
+     bc4:	    addq.l #4,sp
+	// TODO: precalc stuff here
+
+    warpmode(0);
+     bc6:	    clr.l -(sp)
+     bc8:	    jsr ce4 <warpmode>
+     bce:	    addq.l #4,sp
+
+	TakeSystem();
+     bd0:	    jsr 828 <TakeSystem>
+	sup_waitVBL();
+     bd6:	    jsr 10aa <sup_waitVBL>
+	// DEMO
+    custom->dmacon = 0x83ff;
+     bdc:	    movea.l 3d10 <custom>,a0
+     be2:	    move.w #-31745,150(a0)
+	custom->intena=0xc020;//Enable vblank
+     be8:	    movea.l 3d10 <custom>,a0
+     bee:	    move.w #-16352,154(a0)
+	SetInterruptHandler((APTR)interruptHandler);
+     bf4:	    pea a70 <interruptHandler>
+     bfa:	    jsr 80a <SetInterruptHandler>
+     c00:	    addq.l #4,sp
+	custom->intena = INTF_SETCLR | INTF_INTEN | INTF_VERTB;
+     c02:	    movea.l 3d10 <custom>,a0
+     c08:	    move.w #-16352,154(a0)
+
+	custom->intreq=(1<<INTB_VERTB);//reset vbl req
+     c0e:	    movea.l 3d10 <custom>,a0
+     c14:	    move.w #32,156(a0)
+
+    controlDemo();
+     c1a:	    jsr c62 <controlDemo>
+
+	// END
+	FreeSystem();
+     c20:	    jsr 94e <FreeSystem>
+
+	CloseLibrary((struct Library*)DOSBase);
+     c26:	    move.l 3d14 <DOSBase>,16(sp)
+     c2e:	    move.l 3d0c <SysBase>,d0
+     c34:	    movea.l d0,a6
+     c36:	    movea.l 16(sp),a1
+     c3a:	    jsr -414(a6)
+	CloseLibrary((struct Library*)GfxBase);
+     c3e:	    move.l 3d18 <GfxBase>,12(sp)
+     c46:	    move.l 3d0c <SysBase>,d0
+     c4c:	    movea.l d0,a6
+     c4e:	    movea.l 12(sp),a1
+     c52:	    jsr -414(a6)
+     c56:	    moveq #0,d0
+}
+     c58:	    movem.l (sp)+,d2-d3/a6
+     c5c:	    lea 64(sp),sp
+     c60:	    rts
+
+00000c62 <controlDemo>:
 
 #include "controlDemo.h"
 #include "effect1.h"
 
 void controlDemo() {
     KPrintF("Control Demo started!\n");
-     ccc:	pea 12e8 <PutChar+0xce>
-     cd2:	jsr ce4 <KPrintF>
-     cd8:	addq.l #4,sp
+     c62:	pea 1288 <PutChar+0x108>
+     c68:	jsr c7a <KPrintF>
+     c6e:	addq.l #4,sp
     eff1_run();
-     cda:	jsr 5ba <eff1_run>
-     ce0:	nop
-     ce2:	rts
+     c70:	jsr e0 <eff1_run>
+     c76:	nop
+     c78:	rts
 
-00000ce4 <KPrintF>:
+00000c7a <KPrintF>:
 void KPrintF(const char* fmt, ...) {
-     ce4:	       lea -128(sp),sp
-     ce8:	       movem.l a2-a3/a6,-(sp)
+     c7a:	       lea -128(sp),sp
+     c7e:	       movem.l a2-a3/a6,-(sp)
 	if(*((UWORD *)UaeDbgLog) == 0x4eb9 || *((UWORD *)UaeDbgLog) == 0xa00e) {
-     cec:	       move.w f0ff60 <amiga.c.1a16882c+0xf06c16>,d0
-     cf2:	       cmpi.w #20153,d0
-     cf6:	   ,-- beq.s d1a <KPrintF+0x36>
-     cf8:	   |   cmpi.w #-24562,d0
-     cfc:	   +-- beq.s d1a <KPrintF+0x36>
+     c82:	       move.w f0ff60 <amiga.c.1a16882c+0xf06c10>,d0
+     c88:	       cmpi.w #20153,d0
+     c8c:	   ,-- beq.s cb0 <KPrintF+0x36>
+     c8e:	   |   cmpi.w #-24562,d0
+     c92:	   +-- beq.s cb0 <KPrintF+0x36>
 		RawDoFmt((CONST_STRPTR)fmt, vl, KPutCharX, 0);
-     cfe:	   |   movea.l 3536 <SysBase>,a6
-     d04:	   |   movea.l 144(sp),a0
-     d08:	   |   lea 148(sp),a1
-     d0c:	   |   lea 120c <KPutCharX>,a2
-     d12:	   |   suba.l a3,a3
-     d14:	   |   jsr -522(a6)
+     c94:	   |   movea.l 3d0c <SysBase>,a6
+     c9a:	   |   movea.l 144(sp),a0
+     c9e:	   |   lea 148(sp),a1
+     ca2:	   |   lea 1172 <KPutCharX>,a2
+     ca8:	   |   suba.l a3,a3
+     caa:	   |   jsr -522(a6)
 }
-     d18:	,--|-- bra.s d44 <KPrintF+0x60>
+     cae:	,--|-- bra.s cda <KPrintF+0x60>
 		RawDoFmt((CONST_STRPTR)fmt, vl, PutChar, temp);
-     d1a:	|  '-> movea.l 3536 <SysBase>,a6
-     d20:	|      movea.l 144(sp),a0
-     d24:	|      lea 148(sp),a1
-     d28:	|      lea 121a <PutChar>,a2
-     d2e:	|      lea 12(sp),a3
-     d32:	|      jsr -522(a6)
+     cb0:	|  '-> movea.l 3d0c <SysBase>,a6
+     cb6:	|      movea.l 144(sp),a0
+     cba:	|      lea 148(sp),a1
+     cbe:	|      lea 1180 <PutChar>,a2
+     cc4:	|      lea 12(sp),a3
+     cc8:	|      jsr -522(a6)
 		UaeDbgLog(86, temp);
-     d36:	|      move.l a3,-(sp)
-     d38:	|      pea 56 <_start+0x56>
-     d3c:	|      jsr f0ff60 <amiga.c.1a16882c+0xf06c16>
+     ccc:	|      move.l a3,-(sp)
+     cce:	|      pea 56 <_start+0x56>
+     cd2:	|      jsr f0ff60 <amiga.c.1a16882c+0xf06c10>
 	if(*((UWORD *)UaeDbgLog) == 0x4eb9 || *((UWORD *)UaeDbgLog) == 0xa00e) {
-     d42:	|      addq.l #8,sp
+     cd8:	|      addq.l #8,sp
 }
-     d44:	'----> movem.l (sp)+,a2-a3/a6
-     d48:	       lea 128(sp),sp
-     d4c:	       rts
+     cda:	'----> movem.l (sp)+,a2-a3/a6
+     cde:	       lea 128(sp),sp
+     ce2:	       rts
 
-00000d4e <warpmode>:
+00000ce4 <warpmode>:
 
 void warpmode(int on) { // bool
-     d4e:	          subq.l #8,sp
+     ce4:	          subq.l #8,sp
 	long(*UaeConf)(long mode, int index, const char* param, int param_len, char* outbuf, int outbuf_len);
 	UaeConf = (long(*)(long, int, const char*, int, char*, int))0xf0ff60;
-     d50:	          move.l #15794016,4(sp)
+     ce6:	          move.l #15794016,4(sp)
 	if(*((UWORD *)UaeConf) == 0x4eb9 || *((UWORD *)UaeConf) == 0xa00e) {
-     d58:	          movea.l 4(sp),a0
-     d5c:	          move.w (a0),d0
-     d5e:	          cmpi.w #20153,d0
-     d62:	      ,-- beq.s d72 <warpmode+0x24>
-     d64:	      |   movea.l 4(sp),a0
-     d68:	      |   move.w (a0),d0
-     d6a:	      |   cmpi.w #-24562,d0
-     d6e:	,-----|-- bne.w e76 <warpmode+0x128>
+     cee:	          movea.l 4(sp),a0
+     cf2:	          move.w (a0),d0
+     cf4:	          cmpi.w #20153,d0
+     cf8:	      ,-- beq.s d08 <warpmode+0x24>
+     cfa:	      |   movea.l 4(sp),a0
+     cfe:	      |   move.w (a0),d0
+     d00:	      |   cmpi.w #-24562,d0
+     d04:	,-----|-- bne.w e0c <warpmode+0x128>
 		char outbuf;
 		UaeConf(82, -1, on ? "cpu_speed max" : "cpu_speed real", 0, &outbuf, 1);
-     d72:	|     '-> tst.l 12(sp)
-     d76:	|  ,----- beq.s d80 <warpmode+0x32>
-     d78:	|  |      move.l #4863,d0
-     d7e:	|  |  ,-- bra.s d86 <warpmode+0x38>
-     d80:	|  '--|-> move.l #4877,d0
-     d86:	|     '-> pea 1 <_start+0x1>
-     d8a:	|         move.l sp,d1
-     d8c:	|         addq.l #7,d1
-     d8e:	|         move.l d1,-(sp)
-     d90:	|         clr.l -(sp)
-     d92:	|         move.l d0,-(sp)
-     d94:	|         pea ffffffff <amiga.c.1a16882c+0xffff6cb5>
-     d98:	|         pea 52 <_start+0x52>
-     d9c:	|         movea.l 28(sp),a0
-     da0:	|         jsr (a0)
-     da2:	|         lea 24(sp),sp
+     d08:	|     '-> tst.l 12(sp)
+     d0c:	|  ,----- beq.s d16 <warpmode+0x32>
+     d0e:	|  |      move.l #4767,d0
+     d14:	|  |  ,-- bra.s d1c <warpmode+0x38>
+     d16:	|  '--|-> move.l #4781,d0
+     d1c:	|     '-> pea 1 <_start+0x1>
+     d20:	|         move.l sp,d1
+     d22:	|         addq.l #7,d1
+     d24:	|         move.l d1,-(sp)
+     d26:	|         clr.l -(sp)
+     d28:	|         move.l d0,-(sp)
+     d2a:	|         pea ffffffff <amiga.c.1a16882c+0xffff6caf>
+     d2e:	|         pea 52 <_start+0x52>
+     d32:	|         movea.l 28(sp),a0
+     d36:	|         jsr (a0)
+     d38:	|         lea 24(sp),sp
 		UaeConf(82, -1, on ? "cpu_cycle_exact false" : "cpu_cycle_exact true", 0, &outbuf, 1);
-     da6:	|         tst.l 12(sp)
-     daa:	|  ,----- beq.s db4 <warpmode+0x66>
-     dac:	|  |      move.l #4892,d0
-     db2:	|  |  ,-- bra.s dba <warpmode+0x6c>
-     db4:	|  '--|-> move.l #4914,d0
-     dba:	|     '-> pea 1 <_start+0x1>
-     dbe:	|         move.l sp,d1
-     dc0:	|         addq.l #7,d1
-     dc2:	|         move.l d1,-(sp)
-     dc4:	|         clr.l -(sp)
-     dc6:	|         move.l d0,-(sp)
-     dc8:	|         pea ffffffff <amiga.c.1a16882c+0xffff6cb5>
-     dcc:	|         pea 52 <_start+0x52>
-     dd0:	|         movea.l 28(sp),a0
-     dd4:	|         jsr (a0)
-     dd6:	|         lea 24(sp),sp
+     d3c:	|         tst.l 12(sp)
+     d40:	|  ,----- beq.s d4a <warpmode+0x66>
+     d42:	|  |      move.l #4796,d0
+     d48:	|  |  ,-- bra.s d50 <warpmode+0x6c>
+     d4a:	|  '--|-> move.l #4818,d0
+     d50:	|     '-> pea 1 <_start+0x1>
+     d54:	|         move.l sp,d1
+     d56:	|         addq.l #7,d1
+     d58:	|         move.l d1,-(sp)
+     d5a:	|         clr.l -(sp)
+     d5c:	|         move.l d0,-(sp)
+     d5e:	|         pea ffffffff <amiga.c.1a16882c+0xffff6caf>
+     d62:	|         pea 52 <_start+0x52>
+     d66:	|         movea.l 28(sp),a0
+     d6a:	|         jsr (a0)
+     d6c:	|         lea 24(sp),sp
 		UaeConf(82, -1, on ? "cpu_memory_cycle_exact false" : "cpu_memory_cycle_exact true", 0, &outbuf, 1);
-     dda:	|         tst.l 12(sp)
-     dde:	|  ,----- beq.s de8 <warpmode+0x9a>
-     de0:	|  |      move.l #4935,d0
-     de6:	|  |  ,-- bra.s dee <warpmode+0xa0>
-     de8:	|  '--|-> move.l #4964,d0
-     dee:	|     '-> pea 1 <_start+0x1>
-     df2:	|         move.l sp,d1
-     df4:	|         addq.l #7,d1
-     df6:	|         move.l d1,-(sp)
-     df8:	|         clr.l -(sp)
-     dfa:	|         move.l d0,-(sp)
-     dfc:	|         pea ffffffff <amiga.c.1a16882c+0xffff6cb5>
-     e00:	|         pea 52 <_start+0x52>
-     e04:	|         movea.l 28(sp),a0
-     e08:	|         jsr (a0)
-     e0a:	|         lea 24(sp),sp
+     d70:	|         tst.l 12(sp)
+     d74:	|  ,----- beq.s d7e <warpmode+0x9a>
+     d76:	|  |      move.l #4839,d0
+     d7c:	|  |  ,-- bra.s d84 <warpmode+0xa0>
+     d7e:	|  '--|-> move.l #4868,d0
+     d84:	|     '-> pea 1 <_start+0x1>
+     d88:	|         move.l sp,d1
+     d8a:	|         addq.l #7,d1
+     d8c:	|         move.l d1,-(sp)
+     d8e:	|         clr.l -(sp)
+     d90:	|         move.l d0,-(sp)
+     d92:	|         pea ffffffff <amiga.c.1a16882c+0xffff6caf>
+     d96:	|         pea 52 <_start+0x52>
+     d9a:	|         movea.l 28(sp),a0
+     d9e:	|         jsr (a0)
+     da0:	|         lea 24(sp),sp
 		UaeConf(82, -1, on ? "blitter_cycle_exact false" : "blitter_cycle_exact true", 0, &outbuf, 1);
-     e0e:	|         tst.l 12(sp)
-     e12:	|  ,----- beq.s e1c <warpmode+0xce>
-     e14:	|  |      move.l #4992,d0
-     e1a:	|  |  ,-- bra.s e22 <warpmode+0xd4>
-     e1c:	|  '--|-> move.l #5018,d0
-     e22:	|     '-> pea 1 <_start+0x1>
-     e26:	|         move.l sp,d1
-     e28:	|         addq.l #7,d1
-     e2a:	|         move.l d1,-(sp)
-     e2c:	|         clr.l -(sp)
-     e2e:	|         move.l d0,-(sp)
-     e30:	|         pea ffffffff <amiga.c.1a16882c+0xffff6cb5>
-     e34:	|         pea 52 <_start+0x52>
-     e38:	|         movea.l 28(sp),a0
-     e3c:	|         jsr (a0)
-     e3e:	|         lea 24(sp),sp
+     da4:	|         tst.l 12(sp)
+     da8:	|  ,----- beq.s db2 <warpmode+0xce>
+     daa:	|  |      move.l #4896,d0
+     db0:	|  |  ,-- bra.s db8 <warpmode+0xd4>
+     db2:	|  '--|-> move.l #4922,d0
+     db8:	|     '-> pea 1 <_start+0x1>
+     dbc:	|         move.l sp,d1
+     dbe:	|         addq.l #7,d1
+     dc0:	|         move.l d1,-(sp)
+     dc2:	|         clr.l -(sp)
+     dc4:	|         move.l d0,-(sp)
+     dc6:	|         pea ffffffff <amiga.c.1a16882c+0xffff6caf>
+     dca:	|         pea 52 <_start+0x52>
+     dce:	|         movea.l 28(sp),a0
+     dd2:	|         jsr (a0)
+     dd4:	|         lea 24(sp),sp
 		UaeConf(82, -1, on ? "warp true" : "warp false", 0, &outbuf, 1);
-     e42:	|         tst.l 12(sp)
-     e46:	|  ,----- beq.s e50 <warpmode+0x102>
-     e48:	|  |      move.l #5043,d0
-     e4e:	|  |  ,-- bra.s e56 <warpmode+0x108>
-     e50:	|  '--|-> move.l #5053,d0
-     e56:	|     '-> pea 1 <_start+0x1>
-     e5a:	|         move.l sp,d1
-     e5c:	|         addq.l #7,d1
-     e5e:	|         move.l d1,-(sp)
-     e60:	|         clr.l -(sp)
-     e62:	|         move.l d0,-(sp)
-     e64:	|         pea ffffffff <amiga.c.1a16882c+0xffff6cb5>
-     e68:	|         pea 52 <_start+0x52>
-     e6c:	|         movea.l 28(sp),a0
-     e70:	|         jsr (a0)
-     e72:	|         lea 24(sp),sp
+     dd8:	|         tst.l 12(sp)
+     ddc:	|  ,----- beq.s de6 <warpmode+0x102>
+     dde:	|  |      move.l #4947,d0
+     de4:	|  |  ,-- bra.s dec <warpmode+0x108>
+     de6:	|  '--|-> move.l #4957,d0
+     dec:	|     '-> pea 1 <_start+0x1>
+     df0:	|         move.l sp,d1
+     df2:	|         addq.l #7,d1
+     df4:	|         move.l d1,-(sp)
+     df6:	|         clr.l -(sp)
+     df8:	|         move.l d0,-(sp)
+     dfa:	|         pea ffffffff <amiga.c.1a16882c+0xffff6caf>
+     dfe:	|         pea 52 <_start+0x52>
+     e02:	|         movea.l 28(sp),a0
+     e06:	|         jsr (a0)
+     e08:	|         lea 24(sp),sp
 	}
 }
-     e76:	'-------> nop
-     e78:	          addq.l #8,sp
-     e7a:	          rts
+     e0c:	'-------> nop
+     e0e:	          addq.l #8,sp
+     e10:	          rts
 
-00000e7c <debug_cmd>:
+00000e12 <debug_cmd>:
 
 static void debug_cmd(unsigned int arg1, unsigned int arg2, unsigned int arg3, unsigned int arg4) {
-     e7c:	       subq.l #4,sp
+     e12:	       subq.l #4,sp
 	long(*UaeLib)(unsigned int arg0, unsigned int arg1, unsigned int arg2, unsigned int arg3, unsigned int arg4);
 	UaeLib = (long(*)(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int))0xf0ff60;
-     e7e:	       move.l #15794016,(sp)
+     e14:	       move.l #15794016,(sp)
 	if(*((UWORD *)UaeLib) == 0x4eb9 || *((UWORD *)UaeLib) == 0xa00e) {
-     e84:	       movea.l (sp),a0
-     e86:	       move.w (a0),d0
-     e88:	       cmpi.w #20153,d0
-     e8c:	   ,-- beq.s e98 <debug_cmd+0x1c>
-     e8e:	   |   movea.l (sp),a0
-     e90:	   |   move.w (a0),d0
-     e92:	   |   cmpi.w #-24562,d0
-     e96:	,--|-- bne.s eb6 <debug_cmd+0x3a>
+     e1a:	       movea.l (sp),a0
+     e1c:	       move.w (a0),d0
+     e1e:	       cmpi.w #20153,d0
+     e22:	   ,-- beq.s e2e <debug_cmd+0x1c>
+     e24:	   |   movea.l (sp),a0
+     e26:	   |   move.w (a0),d0
+     e28:	   |   cmpi.w #-24562,d0
+     e2c:	,--|-- bne.s e4c <debug_cmd+0x3a>
 		UaeLib(88, arg1, arg2, arg3, arg4);
-     e98:	|  '-> move.l 20(sp),-(sp)
-     e9c:	|      move.l 20(sp),-(sp)
-     ea0:	|      move.l 20(sp),-(sp)
-     ea4:	|      move.l 20(sp),-(sp)
-     ea8:	|      pea 58 <_start+0x58>
-     eac:	|      movea.l 20(sp),a0
-     eb0:	|      jsr (a0)
-     eb2:	|      lea 20(sp),sp
+     e2e:	|  '-> move.l 20(sp),-(sp)
+     e32:	|      move.l 20(sp),-(sp)
+     e36:	|      move.l 20(sp),-(sp)
+     e3a:	|      move.l 20(sp),-(sp)
+     e3e:	|      pea 58 <_start+0x58>
+     e42:	|      movea.l 20(sp),a0
+     e46:	|      jsr (a0)
+     e48:	|      lea 20(sp),sp
 	}
 }
-     eb6:	'----> nop
-     eb8:	       addq.l #4,sp
-     eba:	       rts
+     e4c:	'----> nop
+     e4e:	       addq.l #4,sp
+     e50:	       rts
 
-00000ebc <debug_start_idle>:
+00000e52 <debug_start_idle>:
 	debug_cmd(barto_cmd_text, (((unsigned int)left) << 16) | ((unsigned int)top), (unsigned int)text, color);
 }
 
 // profiler
 void debug_start_idle() {
 	debug_cmd(barto_cmd_set_idle, 1, 0, 0);
-     ebc:	clr.l -(sp)
-     ebe:	clr.l -(sp)
-     ec0:	pea 1 <_start+0x1>
-     ec4:	pea 5 <_start+0x5>
-     ec8:	jsr e7c <debug_cmd>
-     ece:	lea 16(sp),sp
+     e52:	clr.l -(sp)
+     e54:	clr.l -(sp)
+     e56:	pea 1 <_start+0x1>
+     e5a:	pea 5 <_start+0x5>
+     e5e:	jsr e12 <debug_cmd>
+     e64:	lea 16(sp),sp
 }
-     ed2:	nop
-     ed4:	rts
+     e68:	nop
+     e6a:	rts
 
-00000ed6 <debug_stop_idle>:
+00000e6c <debug_stop_idle>:
 
 void debug_stop_idle() {
 	debug_cmd(barto_cmd_set_idle, 0, 0, 0);
-     ed6:	clr.l -(sp)
-     ed8:	clr.l -(sp)
-     eda:	clr.l -(sp)
-     edc:	pea 5 <_start+0x5>
-     ee0:	jsr e7c <debug_cmd>
-     ee6:	lea 16(sp),sp
+     e6c:	clr.l -(sp)
+     e6e:	clr.l -(sp)
+     e70:	clr.l -(sp)
+     e72:	pea 5 <_start+0x5>
+     e76:	jsr e12 <debug_cmd>
+     e7c:	lea 16(sp),sp
 }
-     eea:	nop
-     eec:	rts
+     e80:	nop
+     e82:	rts
 
-00000eee <my_strncpy>:
+00000e84 <my_strncpy>:
 
 // gfx debugger
 static void my_strncpy(char* destination, const char* source, unsigned long num) {
-     eee:	       move.l d2,-(sp)
+     e84:	       move.l d2,-(sp)
 	while(*source && --num > 0)
-     ef0:	   ,-- bra.s f12 <my_strncpy+0x24>
+     e86:	   ,-- bra.s ea8 <my_strncpy+0x24>
 		*destination++ = *source++;
-     ef2:	,--|-> move.l 12(sp),d1
-     ef6:	|  |   move.l d1,d0
-     ef8:	|  |   addq.l #1,d0
-     efa:	|  |   move.l d0,12(sp)
-     efe:	|  |   move.l 8(sp),d0
-     f02:	|  |   move.l d0,d2
-     f04:	|  |   addq.l #1,d2
-     f06:	|  |   move.l d2,8(sp)
-     f0a:	|  |   movea.l d1,a0
-     f0c:	|  |   move.b (a0),d1
-     f0e:	|  |   movea.l d0,a0
-     f10:	|  |   move.b d1,(a0)
+     e88:	,--|-> move.l 12(sp),d1
+     e8c:	|  |   move.l d1,d0
+     e8e:	|  |   addq.l #1,d0
+     e90:	|  |   move.l d0,12(sp)
+     e94:	|  |   move.l 8(sp),d0
+     e98:	|  |   move.l d0,d2
+     e9a:	|  |   addq.l #1,d2
+     e9c:	|  |   move.l d2,8(sp)
+     ea0:	|  |   movea.l d1,a0
+     ea2:	|  |   move.b (a0),d1
+     ea4:	|  |   movea.l d0,a0
+     ea6:	|  |   move.b d1,(a0)
 	while(*source && --num > 0)
-     f12:	|  '-> movea.l 12(sp),a0
-     f16:	|      move.b (a0),d0
-     f18:	|  ,-- beq.s f20 <my_strncpy+0x32>
-     f1a:	|  |   subq.l #1,16(sp)
-     f1e:	'--|-- bne.s ef2 <my_strncpy+0x4>
+     ea8:	|  '-> movea.l 12(sp),a0
+     eac:	|      move.b (a0),d0
+     eae:	|  ,-- beq.s eb6 <my_strncpy+0x32>
+     eb0:	|  |   subq.l #1,16(sp)
+     eb4:	'--|-- bne.s e88 <my_strncpy+0x4>
 	*destination = '\0';
-     f20:	   '-> movea.l 8(sp),a0
-     f24:	       clr.b (a0)
+     eb6:	   '-> movea.l 8(sp),a0
+     eba:	       clr.b (a0)
 }
-     f26:	       nop
-     f28:	       move.l (sp)+,d2
-     f2a:	       rts
+     ebc:	       nop
+     ebe:	       move.l (sp)+,d2
+     ec0:	       rts
 
-00000f2c <debug_register_bitmap>:
+00000ec2 <debug_register_bitmap>:
 
 void debug_register_bitmap(const void* addr, const char* name, short width, short height, short numPlanes, unsigned short flags) {
-     f2c:	    lea -60(sp),sp
-     f30:	    movea.l 72(sp),a1
-     f34:	    movea.l 76(sp),a0
-     f38:	    move.l 80(sp),d1
-     f3c:	    move.l 84(sp),d0
-     f40:	    movea.w a1,a1
-     f42:	    move.w a1,8(sp)
-     f46:	    movea.w a0,a0
-     f48:	    move.w a0,6(sp)
-     f4c:	    move.w d1,d1
-     f4e:	    move.w d1,4(sp)
-     f52:	    move.w d0,d0
-     f54:	    move.w d0,2(sp)
+     ec2:	    lea -60(sp),sp
+     ec6:	    movea.l 72(sp),a1
+     eca:	    movea.l 76(sp),a0
+     ece:	    move.l 80(sp),d1
+     ed2:	    move.l 84(sp),d0
+     ed6:	    movea.w a1,a1
+     ed8:	    move.w a1,8(sp)
+     edc:	    movea.w a0,a0
+     ede:	    move.w a0,6(sp)
+     ee2:	    move.w d1,d1
+     ee4:	    move.w d1,4(sp)
+     ee8:	    move.w d0,d0
+     eea:	    move.w d0,2(sp)
 	struct debug_resource resource = {
-     f58:	    lea 10(sp),a0
-     f5c:	    clr.l (a0)
-     f5e:	    addq.l #4,a0
-     f60:	    clr.l (a0)
-     f62:	    addq.l #4,a0
-     f64:	    clr.l (a0)
-     f66:	    addq.l #4,a0
-     f68:	    clr.l (a0)
-     f6a:	    addq.l #4,a0
-     f6c:	    clr.l (a0)
-     f6e:	    addq.l #4,a0
-     f70:	    clr.l (a0)
-     f72:	    addq.l #4,a0
-     f74:	    clr.l (a0)
-     f76:	    addq.l #4,a0
-     f78:	    clr.l (a0)
-     f7a:	    addq.l #4,a0
-     f7c:	    clr.l (a0)
-     f7e:	    addq.l #4,a0
-     f80:	    clr.l (a0)
-     f82:	    addq.l #4,a0
-     f84:	    clr.l (a0)
-     f86:	    addq.l #4,a0
-     f88:	    clr.l (a0)
-     f8a:	    addq.l #4,a0
-     f8c:	    clr.w (a0)
-     f8e:	    addq.l #2,a0
+     eee:	    lea 10(sp),a0
+     ef2:	    clr.l (a0)
+     ef4:	    addq.l #4,a0
+     ef6:	    clr.l (a0)
+     ef8:	    addq.l #4,a0
+     efa:	    clr.l (a0)
+     efc:	    addq.l #4,a0
+     efe:	    clr.l (a0)
+     f00:	    addq.l #4,a0
+     f02:	    clr.l (a0)
+     f04:	    addq.l #4,a0
+     f06:	    clr.l (a0)
+     f08:	    addq.l #4,a0
+     f0a:	    clr.l (a0)
+     f0c:	    addq.l #4,a0
+     f0e:	    clr.l (a0)
+     f10:	    addq.l #4,a0
+     f12:	    clr.l (a0)
+     f14:	    addq.l #4,a0
+     f16:	    clr.l (a0)
+     f18:	    addq.l #4,a0
+     f1a:	    clr.l (a0)
+     f1c:	    addq.l #4,a0
+     f1e:	    clr.l (a0)
+     f20:	    addq.l #4,a0
+     f22:	    clr.w (a0)
+     f24:	    addq.l #2,a0
 		.address = (unsigned int)addr,
-     f90:	    move.l 64(sp),d0
+     f26:	    move.l 64(sp),d0
 	struct debug_resource resource = {
-     f94:	    move.l d0,10(sp)
+     f2a:	    move.l d0,10(sp)
 		.size = width / 8 * height * numPlanes,
-     f98:	    move.w 8(sp),d0
-     f9c:	,-- bpl.s fa0 <debug_register_bitmap+0x74>
-     f9e:	|   addq.w #7,d0
-     fa0:	'-> asr.w #3,d0
-     fa2:	    movea.w d0,a0
-     fa4:	    movea.w 6(sp),a1
-     fa8:	    move.l a1,-(sp)
-     faa:	    move.l a0,-(sp)
-     fac:	    jsr 11ea <__mulsi3>
-     fb2:	    addq.l #8,sp
-     fb4:	    movea.w 4(sp),a0
-     fb8:	    move.l a0,-(sp)
-     fba:	    move.l d0,-(sp)
-     fbc:	    jsr 11ea <__mulsi3>
-     fc2:	    addq.l #8,sp
+     f2e:	    move.w 8(sp),d0
+     f32:	,-- bpl.s f36 <debug_register_bitmap+0x74>
+     f34:	|   addq.w #7,d0
+     f36:	'-> asr.w #3,d0
+     f38:	    movea.w d0,a0
+     f3a:	    movea.w 6(sp),a1
+     f3e:	    move.l a1,-(sp)
+     f40:	    move.l a0,-(sp)
+     f42:	    jsr 1150 <__mulsi3>
+     f48:	    addq.l #8,sp
+     f4a:	    movea.w 4(sp),a0
+     f4e:	    move.l a0,-(sp)
+     f50:	    move.l d0,-(sp)
+     f52:	    jsr 1150 <__mulsi3>
+     f58:	    addq.l #8,sp
 	struct debug_resource resource = {
-     fc4:	    move.l d0,14(sp)
-     fc8:	    move.w 2(sp),52(sp)
-     fce:	    move.w 8(sp),54(sp)
-     fd4:	    move.w 6(sp),56(sp)
-     fda:	    move.w 4(sp),58(sp)
+     f5a:	    move.l d0,14(sp)
+     f5e:	    move.w 2(sp),52(sp)
+     f64:	    move.w 8(sp),54(sp)
+     f6a:	    move.w 6(sp),56(sp)
+     f70:	    move.w 4(sp),58(sp)
 		.type = debug_resource_type_bitmap,
 		.flags = flags,
 		.bitmap = { width, height, numPlanes }
 	};
 
 	if (flags & debug_resource_bitmap_masked)
-     fe0:	    moveq #0,d0
-     fe2:	    move.w 2(sp),d0
-     fe6:	    moveq #2,d1
-     fe8:	    and.l d1,d0
-     fea:	,-- beq.s ff6 <debug_register_bitmap+0xca>
+     f76:	    moveq #0,d0
+     f78:	    move.w 2(sp),d0
+     f7c:	    moveq #2,d1
+     f7e:	    and.l d1,d0
+     f80:	,-- beq.s f8c <debug_register_bitmap+0xca>
 		resource.size *= 2;
-     fec:	|   move.l 14(sp),d0
-     ff0:	|   add.l d0,d0
-     ff2:	|   move.l d0,14(sp)
+     f82:	|   move.l 14(sp),d0
+     f86:	|   add.l d0,d0
+     f88:	|   move.l d0,14(sp)
 
 	my_strncpy(resource.name, name, sizeof(resource.name));
-     ff6:	'-> pea 20 <_start+0x20>
-     ffa:	    move.l 72(sp),-(sp)
-     ffe:	    lea 18(sp),a0
-    1002:	    move.l a0,d0
-    1004:	    addq.l #8,d0
-    1006:	    move.l d0,-(sp)
-    1008:	    jsr eee <my_strncpy>
-    100e:	    lea 12(sp),sp
+     f8c:	'-> pea 20 <_start+0x20>
+     f90:	    move.l 72(sp),-(sp)
+     f94:	    lea 18(sp),a0
+     f98:	    move.l a0,d0
+     f9a:	    addq.l #8,d0
+     f9c:	    move.l d0,-(sp)
+     f9e:	    jsr e84 <my_strncpy>
+     fa4:	    lea 12(sp),sp
 	debug_cmd(barto_cmd_register_resource, (unsigned int)&resource, 0, 0);
-    1012:	    lea 10(sp),a0
-    1016:	    clr.l -(sp)
-    1018:	    clr.l -(sp)
-    101a:	    move.l a0,-(sp)
-    101c:	    pea 4 <_start+0x4>
-    1020:	    jsr e7c <debug_cmd>
-    1026:	    lea 16(sp),sp
+     fa8:	    lea 10(sp),a0
+     fac:	    clr.l -(sp)
+     fae:	    clr.l -(sp)
+     fb0:	    move.l a0,-(sp)
+     fb2:	    pea 4 <_start+0x4>
+     fb6:	    jsr e12 <debug_cmd>
+     fbc:	    lea 16(sp),sp
 }
-    102a:	    nop
-    102c:	    lea 60(sp),sp
-    1030:	    rts
+     fc0:	    nop
+     fc2:	    lea 60(sp),sp
+     fc6:	    rts
 
-00001032 <sup_allocVec>:
+00000fc8 <sup_allocVec>:
 #include <hardware/intbits.h>
 
 #include "gcc8_c.h"
 #include "amiga.h"
 
 APTR sup_allocVec( ULONG bytesize, ULONG requirements ) {
-    1032:	    lea -24(sp),sp
-    1036:	    move.l a6,-(sp)
+     fc8:	    lea -24(sp),sp
+     fcc:	    move.l a6,-(sp)
     ULONG *retval = AllocMem( bytesize+12, requirements );
-    1038:	    moveq #12,d0
-    103a:	    add.l 32(sp),d0
-    103e:	    move.l d0,24(sp)
-    1042:	    move.l 36(sp),20(sp)
-    1048:	    move.l 3536 <SysBase>,d0
-    104e:	    movea.l d0,a6
-    1050:	    move.l 24(sp),d0
-    1054:	    move.l 20(sp),d1
-    1058:	    jsr -198(a6)
-    105c:	    move.l d0,16(sp)
-    1060:	    move.l 16(sp),d0
-    1064:	    move.l d0,12(sp)
+     fce:	    moveq #12,d0
+     fd0:	    add.l 32(sp),d0
+     fd4:	    move.l d0,24(sp)
+     fd8:	    move.l 36(sp),20(sp)
+     fde:	    move.l 3d0c <SysBase>,d0
+     fe4:	    movea.l d0,a6
+     fe6:	    move.l 24(sp),d0
+     fea:	    move.l 20(sp),d1
+     fee:	    jsr -198(a6)
+     ff2:	    move.l d0,16(sp)
+     ff6:	    move.l 16(sp),d0
+     ffa:	    move.l d0,12(sp)
 
 
     if( retval == 0) {
-    1068:	,-- bne.s 1092 <sup_allocVec+0x60>
+     ffe:	,-- bne.s 1028 <sup_allocVec+0x60>
         KPrintF("sup_AllocVec: Allocation of ram failed. Reboot recommended\n", 40);
-    106a:	|   pea 28 <_start+0x28>
-    106e:	|   pea 13c8 <PutChar+0x1ae>
-    1074:	|   jsr ce4 <KPrintF>
-    107a:	|   addq.l #8,sp
+    1000:	|   pea 28 <_start+0x28>
+    1004:	|   pea 1368 <PutChar+0x1e8>
+    100a:	|   jsr c7a <KPrintF>
+    1010:	|   addq.l #8,sp
         Exit(1);
-    107c:	|   moveq #1,d0
-    107e:	|   move.l d0,8(sp)
-    1082:	|   move.l 352e <DOSBase>,d0
-    1088:	|   movea.l d0,a6
-    108a:	|   move.l 8(sp),d1
-    108e:	|   jsr -144(a6)
+    1012:	|   moveq #1,d0
+    1014:	|   move.l d0,8(sp)
+    1018:	|   move.l 3d14 <DOSBase>,d0
+    101e:	|   movea.l d0,a6
+    1020:	|   move.l 8(sp),d1
+    1024:	|   jsr -144(a6)
     }
 
     retval[0] = 0xDEADBEEF;
-    1092:	'-> movea.l 12(sp),a0
-    1096:	    move.l #-559038737,(a0)
+    1028:	'-> movea.l 12(sp),a0
+    102c:	    move.l #-559038737,(a0)
     retval[1] = bytesize;
-    109c:	    movea.l 12(sp),a0
-    10a0:	    addq.l #4,a0
-    10a2:	    move.l 32(sp),(a0)
+    1032:	    movea.l 12(sp),a0
+    1036:	    addq.l #4,a0
+    1038:	    move.l 32(sp),(a0)
     retval += 2;
-    10a6:	    addq.l #8,12(sp)
+    103c:	    addq.l #8,12(sp)
 
     ULONG *endmarker = (ULONG *) ( (UBYTE *) retval + bytesize);
-    10aa:	    move.l 12(sp),d0
-    10ae:	    add.l 32(sp),d0
-    10b2:	    move.l d0,4(sp)
+    1040:	    move.l 12(sp),d0
+    1044:	    add.l 32(sp),d0
+    1048:	    move.l d0,4(sp)
     *endmarker = 0xBEEFDEAD;
-    10b6:	    movea.l 4(sp),a0
-    10ba:	    move.l #-1091576147,(a0)
+    104c:	    movea.l 4(sp),a0
+    1050:	    move.l #-1091576147,(a0)
 
     return retval;
-    10c0:	    move.l 12(sp),d0
+    1056:	    move.l 12(sp),d0
 }
-    10c4:	    movea.l (sp)+,a6
-    10c6:	    lea 24(sp),sp
-    10ca:	    rts
+    105a:	    movea.l (sp)+,a6
+    105c:	    lea 24(sp),sp
+    1060:	    rts
 
-000010cc <sup_checkMemory>:
+00001062 <sup_checkMemory>:
 
 BOOL sup_checkMemory( APTR memptr)  {
-    10cc:	       subq.l #8,sp
+    1062:	       subq.l #8,sp
     memptr -= 8;
-    10ce:	       subq.l #8,12(sp)
+    1064:	       subq.l #8,12(sp)
     ULONG *memory = memptr;
-    10d2:	       move.l 12(sp),4(sp)
+    1068:	       move.l 12(sp),4(sp)
 
     if(*memory != 0xDEADBEEF) {
-    10d8:	       movea.l 4(sp),a0
-    10dc:	       move.l (a0),d0
-    10de:	       cmpi.l #-559038737,d0
-    10e4:	   ,-- beq.s 10ea <sup_checkMemory+0x1e>
+    106e:	       movea.l 4(sp),a0
+    1072:	       move.l (a0),d0
+    1074:	       cmpi.l #-559038737,d0
+    107a:	   ,-- beq.s 1080 <sup_checkMemory+0x1e>
         return FALSE;
-    10e6:	   |   clr.w d0
-    10e8:	,--|-- bra.s 1110 <sup_checkMemory+0x44>
+    107c:	   |   clr.w d0
+    107e:	,--|-- bra.s 10a6 <sup_checkMemory+0x44>
     }
     ULONG length = memory[1];
-    10ea:	|  '-> movea.l 4(sp),a0
-    10ee:	|      move.l 4(a0),(sp)
+    1080:	|  '-> movea.l 4(sp),a0
+    1084:	|      move.l 4(a0),(sp)
     memory += length/4 + 2;
-    10f2:	|      moveq #-4,d0
-    10f4:	|      and.l (sp),d0
-    10f6:	|      addq.l #8,d0
-    10f8:	|      add.l d0,4(sp)
+    1088:	|      moveq #-4,d0
+    108a:	|      and.l (sp),d0
+    108c:	|      addq.l #8,d0
+    108e:	|      add.l d0,4(sp)
     if(*memory != 0xBEEFDEAD) {
-    10fc:	|      movea.l 4(sp),a0
-    1100:	|      move.l (a0),d0
-    1102:	|      cmpi.l #-1091576147,d0
-    1108:	|  ,-- beq.s 110e <sup_checkMemory+0x42>
+    1092:	|      movea.l 4(sp),a0
+    1096:	|      move.l (a0),d0
+    1098:	|      cmpi.l #-1091576147,d0
+    109e:	|  ,-- beq.s 10a4 <sup_checkMemory+0x42>
         return FALSE;
-    110a:	|  |   clr.w d0
-    110c:	+--|-- bra.s 1110 <sup_checkMemory+0x44>
+    10a0:	|  |   clr.w d0
+    10a2:	+--|-- bra.s 10a6 <sup_checkMemory+0x44>
     }
 
     return TRUE;
-    110e:	|  '-> moveq #1,d0
+    10a4:	|  '-> moveq #1,d0
 }
-    1110:	'----> addq.l #8,sp
-    1112:	       rts
+    10a6:	'----> addq.l #8,sp
+    10a8:	       rts
 
-00001114 <sup_waitVBL>:
+000010aa <sup_waitVBL>:
 
 //vblank begins at vpos 312 hpos 1 and ends at vpos 25 hpos 1
 //vsync begins at line 2 hpos 132 and ends at vpos 5 hpos 18
 void sup_waitVBL() {
-    1114:	       subq.l #8,sp
+    10aa:	       subq.l #8,sp
 	debug_start_idle();
-    1116:	       jsr ebc <debug_start_idle>
+    10ac:	       jsr e52 <debug_start_idle>
 	while (1) {
 		volatile ULONG vpos=*(volatile ULONG*)0xDFF004;
-    111c:	   ,-> movea.l #14675972,a0
-    1122:	   |   move.l (a0),d0
-    1124:	   |   move.l d0,(sp)
+    10b2:	   ,-> movea.l #14675972,a0
+    10b8:	   |   move.l (a0),d0
+    10ba:	   |   move.l d0,(sp)
 		vpos&=0x1ff00;
-    1126:	   |   move.l (sp),d0
-    1128:	   |   andi.l #130816,d0
-    112e:	   |   move.l d0,(sp)
+    10bc:	   |   move.l (sp),d0
+    10be:	   |   andi.l #130816,d0
+    10c4:	   |   move.l d0,(sp)
 		if (vpos!=(311<<8))
-    1130:	   |   move.l (sp),d0
-    1132:	   |   cmpi.l #79616,d0
-    1138:	   '-- beq.s 111c <sup_waitVBL+0x8>
+    10c6:	   |   move.l (sp),d0
+    10c8:	   |   cmpi.l #79616,d0
+    10ce:	   '-- beq.s 10b2 <sup_waitVBL+0x8>
 			break;
 	}
 	while (1) {
 		volatile ULONG vpos=*(volatile ULONG*)0xDFF004;
-    113a:	,----> movea.l #14675972,a0
-    1140:	|      move.l (a0),d0
-    1142:	|      move.l d0,4(sp)
+    10d0:	,----> movea.l #14675972,a0
+    10d6:	|      move.l (a0),d0
+    10d8:	|      move.l d0,4(sp)
 		vpos&=0x1ff00;
-    1146:	|      move.l 4(sp),d0
-    114a:	|      andi.l #130816,d0
-    1150:	|      move.l d0,4(sp)
+    10dc:	|      move.l 4(sp),d0
+    10e0:	|      andi.l #130816,d0
+    10e6:	|      move.l d0,4(sp)
 		if (vpos==(311<<8))
-    1154:	|      move.l 4(sp),d0
-    1158:	|      cmpi.l #79616,d0
-    115e:	|  ,-- beq.s 1162 <sup_waitVBL+0x4e>
+    10ea:	|      move.l 4(sp),d0
+    10ee:	|      cmpi.l #79616,d0
+    10f4:	|  ,-- beq.s 10f8 <sup_waitVBL+0x4e>
 	while (1) {
-    1160:	'--|-- bra.s 113a <sup_waitVBL+0x26>
+    10f6:	'--|-- bra.s 10d0 <sup_waitVBL+0x26>
 			break;
-    1162:	   '-> nop
+    10f8:	   '-> nop
 	}
 	debug_stop_idle();
-    1164:	       jsr ed6 <debug_stop_idle>
+    10fa:	       jsr e6c <debug_stop_idle>
 }
-    116a:	       nop
-    116c:	       addq.l #8,sp
-    116e:	       rts
+    1100:	       nop
+    1102:	       addq.l #8,sp
+    1104:	       rts
 
-00001170 <sup_fillLong>:
+00001106 <sup_fillLong>:
 
 void sup_fillLong( ULONG *target, ULONG pattern, ULONG lines,
                                             ULONG linelength, ULONG mod ) {
-    1170:	             subq.l #8,sp
+    1106:	             subq.l #8,sp
   for( ULONG i=0;i<lines; i++) {
-    1172:	             clr.l 4(sp)
-    1176:	   ,-------- bra.s 11a8 <sup_fillLong+0x38>
+    1108:	             clr.l 4(sp)
+    110c:	   ,-------- bra.s 113e <sup_fillLong+0x38>
     for( ULONG i2=0;i2<linelength;i2++)
-    1178:	,--|-------> clr.l (sp)
-    117a:	|  |     ,-- bra.s 1190 <sup_fillLong+0x20>
+    110e:	,--|-------> clr.l (sp)
+    1110:	|  |     ,-- bra.s 1126 <sup_fillLong+0x20>
       *target++ = pattern;
-    117c:	|  |  ,--|-> move.l 12(sp),d0
-    1180:	|  |  |  |   move.l d0,d1
-    1182:	|  |  |  |   addq.l #4,d1
-    1184:	|  |  |  |   move.l d1,12(sp)
-    1188:	|  |  |  |   movea.l d0,a0
-    118a:	|  |  |  |   move.l 16(sp),(a0)
+    1112:	|  |  ,--|-> move.l 12(sp),d0
+    1116:	|  |  |  |   move.l d0,d1
+    1118:	|  |  |  |   addq.l #4,d1
+    111a:	|  |  |  |   move.l d1,12(sp)
+    111e:	|  |  |  |   movea.l d0,a0
+    1120:	|  |  |  |   move.l 16(sp),(a0)
     for( ULONG i2=0;i2<linelength;i2++)
-    118e:	|  |  |  |   addq.l #1,(sp)
-    1190:	|  |  |  '-> move.l (sp),d0
-    1192:	|  |  |      cmp.l 24(sp),d0
-    1196:	|  |  '----- bcs.s 117c <sup_fillLong+0xc>
+    1124:	|  |  |  |   addq.l #1,(sp)
+    1126:	|  |  |  '-> move.l (sp),d0
+    1128:	|  |  |      cmp.l 24(sp),d0
+    112c:	|  |  '----- bcs.s 1112 <sup_fillLong+0xc>
     target += mod;
-    1198:	|  |         move.l 28(sp),d0
-    119c:	|  |         add.l d0,d0
-    119e:	|  |         add.l d0,d0
-    11a0:	|  |         add.l d0,12(sp)
+    112e:	|  |         move.l 28(sp),d0
+    1132:	|  |         add.l d0,d0
+    1134:	|  |         add.l d0,d0
+    1136:	|  |         add.l d0,12(sp)
   for( ULONG i=0;i<lines; i++) {
-    11a4:	|  |         addq.l #1,4(sp)
-    11a8:	|  '-------> move.l 4(sp),d1
-    11ac:	|            cmp.l 20(sp),d1
-    11b0:	'----------- bcs.s 1178 <sup_fillLong+0x8>
+    113a:	|  |         addq.l #1,4(sp)
+    113e:	|  '-------> move.l 4(sp),d1
+    1142:	|            cmp.l 20(sp),d1
+    1146:	'----------- bcs.s 110e <sup_fillLong+0x8>
   }
 }
-    11b2:	             nop
-    11b4:	             nop
-    11b6:	             addq.l #8,sp
-    11b8:	             rts
+    1148:	             nop
+    114a:	             nop
+    114c:	             addq.l #8,sp
+    114e:	             rts
 
-000011ba <SupervisorGetVBR>:
-	__asm__ volatile(".short 0x4e7a, 0x0801"); // movec.l vbr, d0
-    11ba:	.short 0x4e7a
-    11bc:	btst #115,d1
-
-000011c0 <interruptHandler>:
-static __attribute__((interrupt)) void interruptHandler() {
-    11c0:	move.l a0,-(sp)
-    11c2:	move.l d0,-(sp)
-	custom->intreq=(1<<INTB_VERTB); custom->intreq=(1<<INTB_VERTB); //reset vbl req. twice for a4000 bug.
-    11c4:	movea.l 353c <custom>,a0
-    11ca:	move.w #32,156(a0)
-    11d0:	move.w #32,156(a0)
-	frameCounter++;
-    11d6:	move.w 353a <frameCounter>,d0
-    11dc:	addq.w #1,d0
-    11de:	move.w d0,353a <frameCounter>
-}
-    11e4:	move.l (sp)+,d0
-    11e6:	movea.l (sp)+,a0
-    11e8:	rte
-
-000011ea <__mulsi3>:
+00001150 <__mulsi3>:
 	.section .text.__mulsi3,"ax",@progbits
 	.type __mulsi3, function
 	.globl	__mulsi3
 __mulsi3:
 	.cfi_startproc
 	movew	sp@(4), d0	/* x0 -> d0 */
-    11ea:	move.w 4(sp),d0
+    1150:	move.w 4(sp),d0
 	muluw	sp@(10), d0	/* x0*y1 */
-    11ee:	mulu.w 10(sp),d0
+    1154:	mulu.w 10(sp),d0
 	movew	sp@(6), d1	/* x1 -> d1 */
-    11f2:	move.w 6(sp),d1
+    1158:	move.w 6(sp),d1
 	muluw	sp@(8), d1	/* x1*y0 */
-    11f6:	mulu.w 8(sp),d1
+    115c:	mulu.w 8(sp),d1
 	addw	d1, d0
-    11fa:	add.w d1,d0
+    1160:	add.w d1,d0
 	swap	d0
-    11fc:	swap d0
+    1162:	swap d0
 	clrw	d0
-    11fe:	clr.w d0
+    1164:	clr.w d0
 	movew	sp@(6), d1	/* x1 -> d1 */
-    1200:	move.w 6(sp),d1
+    1166:	move.w 6(sp),d1
 	muluw	sp@(10), d1	/* x1*y1 */
-    1204:	mulu.w 10(sp),d1
+    116a:	mulu.w 10(sp),d1
 	addl	d1, d0
-    1208:	add.l d1,d0
+    116e:	add.l d1,d0
 	rts
-    120a:	rts
+    1170:	rts
 
-0000120c <KPutCharX>:
+00001172 <KPutCharX>:
 	.type KPutCharX, function
 	.globl	KPutCharX
 
 KPutCharX:
 	.cfi_startproc
     move.l  a6, -(sp)
-    120c:	move.l a6,-(sp)
+    1172:	move.l a6,-(sp)
 	.cfi_adjust_cfa_offset 4
     move.l  4.w, a6
-    120e:	movea.l 4 <_start+0x4>,a6
+    1174:	movea.l 4 <_start+0x4>,a6
     jsr     -0x204(a6)
-    1212:	jsr -516(a6)
+    1178:	jsr -516(a6)
     move.l (sp)+, a6
-    1216:	movea.l (sp)+,a6
+    117c:	movea.l (sp)+,a6
 	.cfi_adjust_cfa_offset -4
     rts
-    1218:	rts
+    117e:	rts
 
-0000121a <PutChar>:
+00001180 <PutChar>:
 	.type PutChar, function
 	.globl	PutChar
 
 PutChar:
 	.cfi_startproc
 	move.b d0, (a3)+
-    121a:	move.b d0,(a3)+
+    1180:	move.b d0,(a3)+
 	rts
-    121c:	rts
+    1182:	rts
