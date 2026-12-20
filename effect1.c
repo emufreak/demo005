@@ -1,5 +1,6 @@
 #include "effect1.h"
 
+#define CHECK_BIT(var,pos) ((var) & (1<<(pos)))
 #define BC0F_LINE_EOR ((ABNC | NABC | NANBC) | (SRCA | SRCC | DEST))
 
 #define BPL1PTH_COPPER_OFFSET 3
@@ -7,16 +8,19 @@
 
 #define EFF1_FILL 325
 #define EFF1_END 323
-#define EFF1_PIXEL 322
 #define EFF1_LINE 324
+#define EFF1_QBEZIER 322
 #define EFF1_SHAPE_END 321
 
 UWORD eff1_data[] = {
-    EFF1_LINE,
-        10, 110, 100, 120, 110, 200, 20, 190, 10, 110,
-    EFF1_SHAPE_END,
-    EFF1_LINE,
-        50, 50, 80, 40, 90, 10, 100, 40, 130, 50, 100, 60, 90, 90, 80, 60, 50, 50,
+    EFF1_QBEZIER,
+        50, 88, 5, 60,
+        5, 34, 5, 8,
+        27, 8, 40, 8,
+        50, 22, 60, 8,
+        73, 8, 95, 8,
+        95, 34, 95, 60,
+        50, 88,
     EFF1_SHAPE_END,
     EFF1_END};
 
@@ -33,9 +37,10 @@ static inline short rorw(short val, short count) {
   return val;
 }
 
-volatile ULONG *eff1_screenBuffer[2];
 volatile ULONG *eff1_dumpyard;
-volatile ULONG *eff1_linedrawbuffer;
+volatile ULONG *eff1_linedrawbuffer[2];
+volatile ULONG *eff1_screenBuffer;
+volatile BOOL eff1_clearstarted;
 
 UWORD eff1_copperList[] __attribute__((section(".MEMF_CHIP"))) =
 {
@@ -70,14 +75,15 @@ void eff1_run()
 
 void eff1_initDisplay()
 {
-    eff1_screenBuffer[0] = eff1_initScreenBuffer(0x0);
-    eff1_screenBuffer[1] = eff1_initScreenBuffer(0x0);
+    eff1_screenBuffer = eff1_initScreenBuffer(0x0);
     eff1_dumpyard = eff1_initScreenBuffer(0x0);
-    eff1_linedrawbuffer = eff1_initScreenBuffer(0x0);
+    eff1_linedrawbuffer[0] = eff1_initScreenBuffer(0x0);
+    eff1_linedrawbuffer[1] = eff1_initScreenBuffer(0x0);
 
-
-    debug_register_bitmap(eff1_screenBuffer[0], "screenbuffer1.bpl", EFF1_BPLWIDTH * 8, EFF1_BPLHEIGHT, 1, 0);
-    debug_register_bitmap(eff1_screenBuffer[1], "screenbuffer2.bpl", EFF1_BPLWIDTH * 8, EFF1_BPLHEIGHT, 1, 0);
+    debug_register_bitmap(eff1_screenBuffer, "screenbuffer1.bpl", EFF1_BPLWIDTH * 8, EFF1_BPLHEIGHT, 1, 0);
+    debug_register_bitmap(eff1_dumpyard, "dumpyard.bpl", EFF1_BPLWIDTH * 8, EFF1_BPLHEIGHT, 1, 0);
+    debug_register_bitmap(eff1_linedrawbuffer[0], "linedrawbuffer1.bpl", EFF1_BPLWIDTH * 8, EFF1_BPLHEIGHT, 1, 0);
+    debug_register_bitmap(eff1_linedrawbuffer[1], "linedrawbuffer2.bpl", EFF1_BPLWIDTH * 8, EFF1_BPLHEIGHT, 1, 0);
 
     eff1_setCopper();
 }
@@ -94,22 +100,19 @@ ULONG *eff1_initScreenBuffer(ULONG pattern)
 void eff1_setCopper()
 {
     volatile struct Custom *custom = (struct Custom *)0xdff000;
-    UWORD highword = (ULONG)eff1_screenBuffer[1] >> 16;
-    UWORD lowword = (ULONG)eff1_screenBuffer[1] & 0xffff;
+    UWORD highword = (ULONG)eff1_screenBuffer >> 16;
+    UWORD lowword = (ULONG)eff1_screenBuffer & 0xffff;
 
     eff1_copperList[BPL1PTH_COPPER_OFFSET] = highword;
     eff1_copperList[BPL1PTL_COPPER_OFFSET] = lowword;
     custom->cop1lc = (ULONG)eff1_copperList;
 }
 
-WORD testcoords[] = {
-    120,120,150,200
-};
-
 void eff1_loop()
 {
     sup_waitVBL();
-    eff1_clear();
+    eff1_fill();
+    eff1_clearstarted = FALSE;
     eff1_draw();
     eff1_checkScreen();
     eff1_swapbuffer();
@@ -118,7 +121,7 @@ void eff1_loop()
 
 void eff1_clear()
 {
-    eff1_clearRegion( (UWORD *) eff1_screenBuffer[1]);
+    eff1_clearRegion( (UWORD *) eff1_linedrawbuffer[1]);
 }
 
 void eff1_clearRegion( UWORD *cleartarget)
@@ -140,9 +143,9 @@ void eff1_clearRegion( UWORD *cleartarget)
 
 void eff1_swapbuffer()
 {
-    // ULONG tmp = (ULONG)eff1_screenBuffer[0];
-    // eff1_screenBuffer[0] = eff1_screenBuffer[1];
-    // eff1_screenBuffer[1] = (ULONG *)tmp;
+    ULONG tmp = (ULONG)eff1_linedrawbuffer[0];
+    eff1_linedrawbuffer[0] = (ULONG *)eff1_linedrawbuffer[1];
+    eff1_linedrawbuffer[1] = (ULONG *)tmp;
 
     eff1_setCopper();
 }
@@ -157,13 +160,18 @@ void eff1_draw()
         currentshape = eff1_prepareShape( currentshape);
     }
 
+    if( !eff1_clearstarted)
+    {
+        WaitBlit();
+        eff1_clear();
+        eff1_clearstarted = TRUE;
+    }
+
     eff1_prepareLineBlit();
     for(int i=0; i<eff1_lineCount;i++)
     {
         eff1_blitLine( &eff1_lineBlits[i] );
     }
-
-    eff1_fill();
 }
 
 UWORD *eff1_prepareShape(UWORD *currentshape)
@@ -173,16 +181,97 @@ UWORD *eff1_prepareShape(UWORD *currentshape)
     {
         case EFF1_LINE:
             return eff1_prepareLines(&currentshape[1]);
+
+        case EFF1_QBEZIER:
+            return eff1_prepareQBezier(&currentshape[1]);
     }
 }
 
 UWORD *eff1_prepareLines(UWORD *currentpixel)
 {
+    volatile struct Custom *custom = (struct Custom *)0xdff000;
+
     while (currentpixel[2] != EFF1_SHAPE_END)
     {
-        eff1_prepareLine(&currentpixel[0], (UWORD *) eff1_screenBuffer[1], &eff1_lineBlits[eff1_lineCount]);
-        eff1_lineCount++;
+        UWORD x0 = currentpixel[0];
+        UWORD y0 = currentpixel[1];
+        UWORD x1 = currentpixel[2];
+        UWORD y1 = currentpixel[3];
+
+        if( eff1_prepareLine(x0,y0,x1,y1, (UWORD *) eff1_linedrawbuffer[1], &eff1_lineBlits[eff1_lineCount]))
+        {
+            eff1_lineCount++;
+        }
         currentpixel += 2;
+
+        if( !eff1_clearstarted && !CHECK_BIT(custom->dmaconr, 14))
+        {
+            eff1_clear();
+            eff1_clearstarted = TRUE;
+        }
+    }
+    currentpixel += 3;
+
+    return currentpixel;
+}
+
+UWORD *eff1_prepareQBezier(UWORD *currentpixel)
+{
+    volatile struct Custom *custom = (struct Custom *)0xdff000;
+
+    while (currentpixel[2] != EFF1_SHAPE_END)
+    {
+
+        LONG ax = currentpixel[0] << 8;
+        LONG ay = currentpixel[1] << 8;
+        LONG bx = currentpixel[2] << 8;
+        LONG by = currentpixel[3] << 8;
+        LONG cx = currentpixel[4] << 8;
+        LONG cy = currentpixel[5] << 8;
+
+        LONG Ax = ax - bx - bx + cx;
+        LONG Bx = bx - ax;
+        LONG d1x = ((Bx+Bx)>>2) + (Ax>>4);
+        LONG d2x = (Ax+Ax)>>4;
+
+        LONG Ay = ay - by - by + cy;
+        LONG By = by - ay;
+        LONG d1y = ((By+By)>>2) + (Ay>>4);
+        LONG d2y = (Ay+Ay)>>4;
+
+        LONG startxexpanded = ax;
+        LONG startyexpanded = ay;
+        LONG targetxexpanded = ax;
+        LONG targetyexpanded = ay;
+
+        for(int i=0;i<4;i++)
+        {
+            targetxexpanded += d1x;
+            d1x += d2x;
+
+            targetyexpanded += d1y;
+            d1y += d2y;
+
+            UWORD startx = startxexpanded >> 8;
+            UWORD starty = startyexpanded >> 8;
+            UWORD targetx = targetxexpanded >> 8;
+            UWORD targety = targetyexpanded >> 8;
+
+            if(eff1_prepareLine(startx, starty, targetx, targety, (UWORD *) eff1_linedrawbuffer[1], &eff1_lineBlits[eff1_lineCount]))
+            {
+                eff1_lineCount++;
+            }
+            startxexpanded = targetxexpanded;
+            startyexpanded  = targetyexpanded;
+        }
+
+        if( !eff1_clearstarted && !CHECK_BIT(custom->dmaconr, 14))
+        {
+            eff1_clear();
+            eff1_clearstarted = TRUE;
+        }
+
+        currentpixel += 4;
     }
     currentpixel += 3;
 
@@ -202,18 +291,13 @@ void eff1_prepareLineBlit() {
     custom->bltdmod = 40;
 }
 
-void eff1_prepareLine(UWORD *coords, UWORD *dst, struct eff1_lineBlit *currentLine)
+BOOL eff1_prepareLine(UWORD x0, UWORD y0, UWORD x1, UWORD y1, UWORD *dst, struct eff1_lineBlit *currentLine)
 {
 
     WORD dmin, dmax, derr, offset;
 
-    WORD x0 = *coords++;
-    WORD y0 = *coords++;
-    WORD x1 = *coords++;
-    WORD y1 = *coords++;
-
     if (y0 == y1)
-        return;
+        return FALSE;
 
     if (y0 > y1)
     {
@@ -252,12 +336,15 @@ void eff1_prepareLine(UWORD *coords, UWORD *dst, struct eff1_lineBlit *currentLi
     if (derr < 0)
         currentLine->bltcon1 |= SIGNFLAG;
 
+
     currentLine->bltamod = derr - dmax;
     currentLine->bltbmod = dmin;
     currentLine->bltsize = (dmax << 6) + 66;
     currentLine->bltapt = derr;
     currentLine->bltcpt = (APTR) dst + offset;
     currentLine->bltdpt = (APTR) eff1_dumpyard + offset;
+
+    return TRUE;
 }
 
 /* If this routine fails horribly you might not have run eff1_prepareblitline. */
@@ -289,25 +376,34 @@ void eff1_fill()
     custom->bltdmod = 0;
     custom->bltcon0 = 0x9f0;
     custom->bltcon1 = 0xa;
-    custom->bltapt = (APTR) eff1_screenBuffer[1] +EFF1_BPLWIDTH*EFF1_BPLHEIGHT-2;
-    custom->bltdpt = (APTR) eff1_screenBuffer[1] +EFF1_BPLWIDTH*EFF1_BPLHEIGHT-2;
+    custom->bltapt = (APTR) eff1_linedrawbuffer[0] +EFF1_BPLWIDTH*EFF1_BPLHEIGHT-2;
+    custom->bltdpt = (APTR) eff1_screenBuffer +EFF1_BPLWIDTH*EFF1_BPLHEIGHT-2;
     custom->bltsize = (EFF1_BPLHEIGHT<<6)+(EFF1_BPLWIDTH/2);
 }
 
 void eff1_checkScreen()
 {
-    if (!sup_checkMemory(eff1_screenBuffer[0]))
+    if (!sup_checkMemory(eff1_screenBuffer))
     {
         KPrintF("sup_checkMemory: Memory corruption on eff1_screenBuffer1");
     }
-    if (!sup_checkMemory(eff1_screenBuffer[1]))
+    if (!sup_checkMemory(eff1_dumpyard))
     {
-        KPrintF("sup_checkMemory: Memory corruption on eff1_screenBuffer2");
+        KPrintF("sup_checkMemory: Memory corruption on eff1_screenBuffer1");
+    }
+    if (!sup_checkMemory(eff1_linedrawbuffer[0]))
+    {
+        KPrintF("sup_checkMemory: Memory corruption on eff1_screenBuffer1");
+    }
+    if (!sup_checkMemory(eff1_linedrawbuffer[1]))
+    {
+        KPrintF("sup_checkMemory: Memory corruption on eff1_screenBuffer1");
     }
 }
 
 void eff1_cleanUp()
 {
-    sup_freeVec(eff1_screenBuffer[0]);
-    sup_freeVec(eff1_screenBuffer[1]);
+    sup_freeVec(eff1_screenBuffer);
+    sup_freeVec(eff1_dumpyard);
+    sup_freeVec(eff1_linedrawbuffer);
 }
