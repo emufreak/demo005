@@ -24,6 +24,8 @@ UWORD eff1_data[] = {
     EFF1_SHAPE_END,
     EFF1_END};
 
+UWORD eff1_ZoomFactor = 512;
+
 __attribute__((always_inline)) inline short MouseLeft() { return !((*(volatile UBYTE *)0xbfe001) & 64); }
 __attribute__((always_inline)) inline short MouseRight() { return !((*(volatile UWORD *)0xdff016) & (1 << 10)); }
 
@@ -108,6 +110,8 @@ void eff1_setCopper()
     custom->cop1lc = (ULONG)eff1_copperList;
 }
 
+BOOL eff1_MakeBigger = TRUE;
+
 void eff1_loop()
 {
     sup_waitVBL();
@@ -116,6 +120,30 @@ void eff1_loop()
     eff1_draw();
     eff1_checkScreen();
     eff1_swapbuffer();
+
+    if( eff1_MakeBigger && eff1_ZoomFactor < 512)
+    {
+        eff1_ZoomFactor += 1;
+        if(eff1_ZoomFactor == 512)
+        {
+            eff1_MakeBigger = FALSE;
+        }
+    }
+    else if(eff1_ZoomFactor > 10)
+    {
+        eff1_ZoomFactor -= 1;
+    }
+    else
+    {
+        eff1_MakeBigger = TRUE;
+        eff1_ZoomFactor += 1;
+    }
+
+
+
+
+
+
     KPrintF("Effect001 loop!\n");
 }
 
@@ -177,105 +205,135 @@ void eff1_draw()
 UWORD *eff1_prepareShape(UWORD *currentshape)
 {
 
-    switch( currentshape[0])
+    volatile struct Custom *custom = (struct Custom *)0xdff000;
+    UWORD *cursor = currentshape;
+
+    switch( cursor[0])
     {
         case EFF1_LINE:
-            return eff1_prepareLines(&currentshape[1]);
+            cursor++;
+            while (cursor[2] != EFF1_SHAPE_END)
+            {
+                cursor = eff1_prepareLines(cursor);
+            }
+            break;
 
         case EFF1_QBEZIER:
-            return eff1_prepareQBezier(&currentshape[1]);
+            cursor++;
+            while (cursor[2] != EFF1_SHAPE_END)
+            {
+                cursor = eff1_prepareQBezier(cursor);
+            }
+            break;
     }
+
+    cursor += 3;
+    return cursor;
+
 }
+
+UWORD eff1_x0;
+UWORD eff1_y0;
+UWORD eff1_x1;
+UWORD eff1_y1;
 
 UWORD *eff1_prepareLines(UWORD *currentpixel)
 {
     volatile struct Custom *custom = (struct Custom *)0xdff000;
 
-    while (currentpixel[2] != EFF1_SHAPE_END)
+    eff1_x0 = currentpixel[0];
+    eff1_y0 = currentpixel[1];
+    eff1_x1 = currentpixel[2];
+    eff1_y1 = currentpixel[3];
+
+    if( eff1_prepareLine(eff1_x0,eff1_y0,eff1_x1,eff1_y1, (UWORD *) eff1_linedrawbuffer[1], &eff1_lineBlits[eff1_lineCount]))
     {
-        UWORD x0 = currentpixel[0];
-        UWORD y0 = currentpixel[1];
-        UWORD x1 = currentpixel[2];
-        UWORD y1 = currentpixel[3];
-
-        if( eff1_prepareLine(x0,y0,x1,y1, (UWORD *) eff1_linedrawbuffer[1], &eff1_lineBlits[eff1_lineCount]))
-        {
-            eff1_lineCount++;
-        }
-        currentpixel += 2;
-
-        if( !eff1_clearstarted && !CHECK_BIT(custom->dmaconr, 14))
-        {
-            eff1_clear();
-            eff1_clearstarted = TRUE;
-        }
+        eff1_lineCount++;
     }
-    currentpixel += 3;
 
-    return currentpixel;
+    if( !eff1_clearstarted && !CHECK_BIT(custom->dmaconr, 14))
+    {
+        eff1_clear();
+        eff1_clearstarted = TRUE;
+    }
+
+    return currentpixel += 2;
 }
 
-UWORD *eff1_prepareQBezier(UWORD *currentpixel)
+ULONG eff1_ax;
+ULONG eff1_ay;
+ULONG eff1_bx;
+ULONG eff1_by;
+ULONG eff1_cx;
+ULONG eff1_cy;
+
+UWORD *eff1_prepareQBezier(UWORD *cursor)
 {
     volatile struct Custom *custom = (struct Custom *)0xdff000;
 
-    while (currentpixel[2] != EFF1_SHAPE_END)
+    eff1_ax = cursor[0] << 8;
+    eff1_ay = cursor[1] << 8;
+    eff1_bx = cursor[2] << 8;
+    eff1_by = cursor[3] << 8;
+    eff1_cx = cursor[4] << 8;
+    eff1_cy = cursor[5] << 8;
+
+    eff1_Zoom( eff1_ZoomFactor);
+
+    LONG Ax = eff1_ax - eff1_bx - eff1_bx + eff1_cx;
+    LONG Bx = eff1_bx - eff1_ax;
+    LONG d1x = ((Bx+Bx)>>2) + (Ax>>4);
+    LONG d2x = (Ax+Ax)>>4;
+
+    LONG Ay = eff1_ay - eff1_by - eff1_by + eff1_cy;
+    LONG By = eff1_by - eff1_ay;
+    LONG d1y = ((By+By)>>2) + (Ay>>4);
+    LONG d2y = (Ay+Ay)>>4;
+
+    LONG startxexpanded = eff1_ax;
+    LONG startyexpanded = eff1_ay;
+    LONG targetxexpanded = eff1_ax;
+    LONG targetyexpanded = eff1_ay;
+
+    for(int i=0;i<4;i++)
     {
+        targetxexpanded += d1x;
+        d1x += d2x;
 
-        LONG ax = currentpixel[0] << 8;
-        LONG ay = currentpixel[1] << 8;
-        LONG bx = currentpixel[2] << 8;
-        LONG by = currentpixel[3] << 8;
-        LONG cx = currentpixel[4] << 8;
-        LONG cy = currentpixel[5] << 8;
+        targetyexpanded += d1y;
+        d1y += d2y;
 
-        LONG Ax = ax - bx - bx + cx;
-        LONG Bx = bx - ax;
-        LONG d1x = ((Bx+Bx)>>2) + (Ax>>4);
-        LONG d2x = (Ax+Ax)>>4;
+        UWORD startx = startxexpanded >> 8;
+        UWORD starty = startyexpanded >> 8;
+        UWORD targetx = targetxexpanded >> 8;
+        UWORD targety = targetyexpanded >> 8;
 
-        LONG Ay = ay - by - by + cy;
-        LONG By = by - ay;
-        LONG d1y = ((By+By)>>2) + (Ay>>4);
-        LONG d2y = (Ay+Ay)>>4;
-
-        LONG startxexpanded = ax;
-        LONG startyexpanded = ay;
-        LONG targetxexpanded = ax;
-        LONG targetyexpanded = ay;
-
-        for(int i=0;i<4;i++)
+        if(eff1_prepareLine(startx, starty, targetx, targety, (UWORD *) eff1_linedrawbuffer[1], &eff1_lineBlits[eff1_lineCount]))
         {
-            targetxexpanded += d1x;
-            d1x += d2x;
-
-            targetyexpanded += d1y;
-            d1y += d2y;
-
-            UWORD startx = startxexpanded >> 8;
-            UWORD starty = startyexpanded >> 8;
-            UWORD targetx = targetxexpanded >> 8;
-            UWORD targety = targetyexpanded >> 8;
-
-            if(eff1_prepareLine(startx, starty, targetx, targety, (UWORD *) eff1_linedrawbuffer[1], &eff1_lineBlits[eff1_lineCount]))
-            {
-                eff1_lineCount++;
-            }
-            startxexpanded = targetxexpanded;
-            startyexpanded  = targetyexpanded;
+            eff1_lineCount++;
         }
-
-        if( !eff1_clearstarted && !CHECK_BIT(custom->dmaconr, 14))
-        {
-            eff1_clear();
-            eff1_clearstarted = TRUE;
-        }
-
-        currentpixel += 4;
+        startxexpanded = targetxexpanded;
+        startyexpanded  = targetyexpanded;
     }
-    currentpixel += 3;
 
-    return currentpixel;
+    if( !eff1_clearstarted && !CHECK_BIT(custom->dmaconr, 14))
+    {
+        eff1_clear();
+        eff1_clearstarted = TRUE;
+    }
+
+    cursor += 4;
+    return cursor;
+}
+
+void eff1_Zoom(UWORD zoomfactor)
+{
+    eff1_ax = (eff1_ax * zoomfactor) >> 8;
+    eff1_ay = (eff1_ay * zoomfactor) >> 8;
+    eff1_bx = (eff1_bx * zoomfactor) >> 8;
+    eff1_by = (eff1_by * zoomfactor) >> 8;
+    eff1_cx = (eff1_cx * zoomfactor) >> 8;
+    eff1_cy = (eff1_cy * zoomfactor) >> 8;
 }
 
 /* Must be run the before the fist line is blit and again if the blitter has been used for something else than eff1_blitLine */
